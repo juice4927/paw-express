@@ -24,7 +24,7 @@
 </head>
 <body>
 <div id="safe"></div>
-<canvas id="game" tabindex="0" aria-label="爪爪快运。点前排的小动物，搬走外层同色砖。数字键一到四派遣，N 新章节，L 选关，A 明信片，T 每日专列，F 切换速度，按住前排预览，H 提示，Z 撤回，D 选择难度，有计划按钮时按 P 查看，休闲前十六关按 S 重排，Esc 打开设置。">请用支持 Canvas 的浏览器打开游戏。</canvas>
+<canvas id="game" tabindex="0" aria-label="爪爪快运。点前排的方块小动物，搬走同色砖。前两关可搬任意位置，从第三关开始先搬外层。数字键一到四派遣，N 新章节，L 选关，A 明信片，T 每日专列，F 切换速度，按住前排预览，H 提示，Z 撤回，D 选择难度，有计划按钮时按 P 查看，有重排按钮时按 S 重排，Esc 打开设置。">请用支持 Canvas 的浏览器打开游戏。</canvas>
 <script>
 'use strict'
 
@@ -2663,7 +2663,10 @@ const ParcelGame = (() => {
     const red=ch===5
     return {key,duo,flip,red}
   }
-  function layered(state){return !!state.diff || state.index>=16}
+  // Two open pictures, two edge puzzles, then one small frozen core.
+  const freePick=s=>s.index===0 || s.index===1
+  function layered(s){return s.index>=4 && (s.index>=16 || !!s.diff || !!s.stock)}
+  function trackCombo(s){return layered(s)||s.index<4}
   function stage(s) {
     // Progress is measured by cleared bricks, independent of speed and elapsed time.
     const progress=(s.total-s.left)/s.total
@@ -2758,11 +2761,30 @@ const ParcelGame = (() => {
       rings.push({cells:outside,stock})
       outside=rim({w,h,board})
     }
+    if(index>=4 && index<=6){
+      // Keep the original removal order within each colour. The first ice
+      // lesson seals just the centre, the next two teach successive thaws.
+      const start=Math.max(1,rings.length-(index-3))
+      const outer={cells:{},stock:{}}
+      for(const ring of rings.splice(0,start)){
+        for(const [color,list] of Object.entries(ring.cells)){
+          outer.cells[color]=(outer.cells[color]||[]).concat(list)
+          outer.stock[color]=outer.cells[color].length
+        }
+      }
+      rings.unshift(outer)
+      rings.forEach((ring,k)=>Object.values(ring.cells).forEach(list=>list.forEach(i=>depth[i]=k)))
+    }
     plans[index]={rings,depth}
     return plans[index]
   }
 
   function rim(state) {
+    if(freePick(state)){
+      const edges={}
+      state.board.forEach((c,i)=>{if(c!=='.')(edges[c]||(edges[c]=[])).push(i)})
+      return edges
+    }
     if(layered(state)) {
       const edges={}, ring=plan(state.index).rings[state.wave]
       if(!ring)return edges
@@ -2800,48 +2822,55 @@ const ParcelGame = (() => {
     return edges
   }
 
-  // Early challenge levels teach with whole loads. Shorter introductions leave
-  // more of the chapter's original cross-ring orders for the player to plan.
-  function practiceOrders(index,queues) {
-    const count=[3,2,1][index]
-    const rings=plan(index).rings
-    const stock={}
-    for(let k=0;k<count;k++)for(const [c,n] of Object.entries(rings[k].stock)){
-      stock[c]=(stock[c]||0)+n
-    }
-    const original=queues.map(q=>q.map(o=>({...o})))
-    const lesson=[[],[],[],[]]
-    let lane=0
-    for(let k=0;k<count;k++) {
-      const batches=[]
-      for(const [color,n] of Object.entries(rings[k].stock)){
-        let left=n
-        while(left){
-          const size=Math.ceil(left/Math.ceil(left/13))
-          batches.push({color,n:size})
-          left-=size
+  function lessonQueues(index,diff,board) {
+    const queues=Array.from({length:lanes},()=>[])
+    let id=0
+    const add=(color,n)=>{queues[id%lanes].push({id:id++,color,n})}
+    function split(stock,limit){
+      const pieces=[]
+      for(const [color,total] of Object.entries(stock)){
+        let rest=total
+        while(rest){
+          const n=Math.ceil(rest/Math.ceil(rest/limit))
+          pieces.push({color,n})
+          rest-=n
         }
       }
-      batches.sort((a,b)=>b.n-a.n)
-      if(!index && !k) {
-        // The first tap always demonstrates the leaves with the frog.
-        batches.splice(0,batches.length,...['g12','b13','b9','b12','g7','b7','b5'].map(x=>({color:x[0],n:+x.slice(1)})))
-      }
-      for(const o of batches)lesson[lane++%lanes].push(o)
+      pieces.sort((a,b)=>b.n-a.n)
+      for(const o of pieces)add(o.color,o.n)
     }
-    // Remove exactly the replaced demand in queue order; retain the later puzzle.
-    for(let row=0;row<Math.max(...original.map(q=>q.length));row++){
-      original.forEach((q,i)=>{
-        const o=q[row]
-        if(!o)return
-        const used=Math.min(stock[o.color]||0,o.n)
-        stock[o.color]=(stock[o.color]||0)-used
-        if(o.n>used)lesson[i].push({color:o.color,n:o.n-used})
+    if(index<2){
+      const counts={}
+      for(const c of board)if(c!=='.')counts[c]=(counts[c]||0)+1
+      // The four faces in the first row correspond to four visible colours.
+      for(const c of index===0?'gobr':'brgw'){
+        const n=Math.min(counts[c],c==='g'&&index===0?12:12+((id+index)%3)*3)
+        add(c,n)
+        counts[c]-=n
+      }
+      split(counts,index===0?24-diff*2:12-diff)
+    }else{
+      for(const ring of plan(index).rings)split(ring.stock,14)
+    }
+    return queues
+  }
+  function upgradeLesson(s){
+    if(!s || s.index>6 || s.intro===1)return
+    // Retain the exact queue, occupied seats, score and history of an existing game.
+    if(s.index<4){
+      delete s.wave
+      delete s.stock
+      delete s.serial
+    }else if(s.stock){
+      const {depth,rings}=plan(s.index)
+      s.wave=rings.length-1
+      s.board.forEach((c,i)=>{if(c!=='.')s.wave=Math.min(s.wave,depth[i])})
+      s.stock={}
+      s.board.forEach((c,i)=>{
+        if(c!=='.' && depth[i]===s.wave)s.stock[c]=(s.stock[c]||0)+1
       })
     }
-    let id=0
-    for(const q of lesson)for(const o of q)o.id=id++
-    return lesson
+    s.intro=1
   }
   function make(index, diff=0, custom) {
     const { w, h, grid } = levels[index]
@@ -2850,6 +2879,18 @@ const ParcelGame = (() => {
     const queues = Array.from({ length: lanes }, () => [])
     const state = { index, w, h, total, left: total, board, queues, slots: Array(difficulties[diff].cars).fill(null) }
     state.diff=diff
+    if(index<=6)state.intro=1
+    if(freePick(state)){
+      state.queues=lessonQueues(index,diff,board)
+      return state
+    }
+    if(index>=4 && index<16 && !diff){
+      state.queues=lessonQueues(index,diff,board)
+      state.serial=0
+      state.wave=0
+      state.stock={...plan(index).rings[0].stock}
+      return state
+    }
     if(index>=16){
       const mods=features(index)
       state.keys=0
@@ -2881,14 +2922,13 @@ const ParcelGame = (() => {
           queues[lane].push(order)
         }
       }
-      if(!custom && diff===1 && index<3)state.queues=practiceOrders(index,queues)
       state.serial=0
       state.wave=0
       state.stock={...plan(index).rings[0].stock}
       return state
     }
     const work = { w, h, board: board.slice() }
-    let seed = 1591 + 133 * index
+    let seed = 1591 + 133 * index + 17*diff
     function random() {
       seed = (seed * 1664525 + 1013904223) >>> 0
       return seed / 4294967296
@@ -2906,7 +2946,7 @@ const ParcelGame = (() => {
         score: Math.min(12, edges[color].length) * (0.7 + random()) * (previous === color ? 0.18 : 1)
       }))
       priorities.sort((a, b) => b.score - a.score)
-      const color = !orders.length && !index ? 'g' : priorities[0].color
+      const color = priorities[0].color
       const limit = Math.round(11 - Math.min(index, 8) * 0.5 + random() * 5)
       let n = 0
       while (n < limit) {
@@ -2918,23 +2958,12 @@ const ParcelGame = (() => {
       orders.push({ id: orders.length, color, n })
       previous = color
     }
-    const opening = ['g', 'o', 'b', 'r']
-    for (const order of orders) {
-      let lane = -1
-      if (index === 0 && opening.includes(order.color)) {
-        const pos = opening.indexOf(order.color)
-        if (!queues[pos].length) lane = pos
-      }
-      if (lane < 0) {
-        const weights = queues.map((q, l) => {
-          // Hold back a lane on tougher boards, to preview a color deep in the picture.
-          const delay = index >= 2 && l === 3 && order.id < 3 + Math.floor(index / 3)
-          const reserve = index === 0 && !q.length && orders.some(o => o.id > order.id && o.color === opening[l])
-          return q.length + (delay || reserve ? 20 : 0) + random() * (index > 5 ? 1.8 : 1)
-        })
-        lane = weights.indexOf(Math.min(...weights))
-      }
-      queues[lane].push(order)
+    for(const order of orders) {
+      const weights=queues.map((q,i)=>{
+        const delay=index===3 && i===3 && order.id<4
+        return q.length+(delay?20:0)+random()
+      })
+      queues[weights.indexOf(Math.min(...weights))].push(order)
     }
     return state
   }
@@ -2966,7 +2995,7 @@ const ParcelGame = (() => {
       if(!s.stock[c] || seen[c])continue
       seen[c]=true
       const list=plan(s.index).rings[s.wave].cells[c]
-      const cell=list[list.length-s.stock[c]]
+      const cell=list.find(i=>s.board[i]===c)
       s.board[cell]='.'
       s.stock[c]--
       s.left--
@@ -2998,6 +3027,12 @@ const ParcelGame = (() => {
       slots:s.slots.map(o=>o?{...o}:null),stock:{...s.stock},queues:s.queues.map(q=>q.slice())}
   }
   function forecast(state,lane) {
+    if(!layered(state)){
+      const copy=JSON.parse(JSON.stringify(state))
+      if(send(copy,lane)<0)return null
+      while(lift(copy).length){}
+      return copy
+    }
     const s=projected(state)
     return send(s,lane)<0 ? null : settle(s)
   }
@@ -3010,8 +3045,9 @@ const ParcelGame = (() => {
       const n=Math.min(o.n,stock[o.color]||0)
       if(highlight && n){
         const ring=plan(s.index).rings[s.wave].cells[o.color]
-        const start=ring.length-stock[o.color]
-        cells.push(...ring.slice(start,start+n))
+        const available=s.board?ring.filter(i=>s.board[i]===o.color):ring
+        const start=available.length-stock[o.color]
+        cells.push(...available.slice(start,start+n))
       }
       stock[o.color]=(stock[o.color]||0)-n
       return n
@@ -3049,6 +3085,16 @@ const ParcelGame = (() => {
     return result
   }
   function solve(state,limit=6000) {
+    if(!layered(state)){
+      const path=[]
+      let s=state
+      while(s.left){
+        const lane=hint(s)
+        if(lane<0 || !(s=forecast(s,lane)))return {path:null,cut:false}
+        path.push(lane)
+      }
+      return {path,cut:false}
+    }
     const dead=new Set()
     let remaining=limit
     function find(s) {
@@ -3128,7 +3174,7 @@ const ParcelGame = (() => {
     const choices = state.queues.map((q, lane) => {
       if (!q.length) return null
       const { color, n, id } = q[0]
-      const temp = { w: state.w, h: state.h, board: state.board.slice() }
+      const temp = { index:state.index, w:state.w, h:state.h, board:state.board.slice() }
       let count = 0, cells = edges[color]
       while (count < n && cells) {
         temp.board[cells[0]] = '.'
@@ -3142,7 +3188,7 @@ const ParcelGame = (() => {
     return choices.length ? choices[0].lane : -1
   }
 
-  return { levels, chapters, symbols, frost, features, capacity, inspect, descriptions, access, depart, barriers, layered, stage, lanes, cars, make, rim, lift, send, status, hint, plan, difficulties, forecast, solve }
+  return { levels, chapters, symbols, frost, features, capacity, inspect, descriptions, access, depart, barriers, layered, freePick, trackCombo, upgradeLesson, stage, lanes, cars, make, rim, lift, send, status, hint, plan, difficulties, forecast, solve }
 })()
 if (typeof module !== 'undefined') module.exports = ParcelGame
 
@@ -3278,6 +3324,70 @@ function createArtwork(p) {
     rect(x+s*.055,y+s*.044,s*.89,s*.85,r*.75,hi)
     rect(x+s*.061,y+s*.18,s*.876,s*.735,r*.68,base)
     rect(x+s*.124,y+s*.099,s*.38,s*.10,r*.32,'#ffffff59')
+  }
+
+  // Small, still silhouettes keep the colour and the remaining load readable together.
+  function squareAnimal(key,number) {
+    const stroke='#402923', paper='#fffdf2'
+    const fill=key==='b'?'#a66b47':key==='r'?'#ff8680':colors[key][1]
+    const signs=[-1,1]
+    for(const side of signs){
+      const x=side*16
+      if(key==='w'){
+        rect(x*.76-5.5,-35,11,19,5.5,fill,stroke,2.6)
+        line([x*.76,-30.5,x*.76,-24],'#ff9c9e',3.8)
+      }else if(key==='b'){
+        dot(x*1.14,-22,8,fill,stroke,2.6)
+        dot(x*1.14,-22,4.2,'#69372c')
+      }else if(key==='o'){
+        poly([side*8,-22,side*22,-32,side*25,-13],fill,stroke,2.7)
+      }else if(key==='r'){
+        poly([side*9,-22,[side*26,-37,side*29,-13],side*17,-14],fill,stroke,2.6)
+      }else if(key==='p'){
+        rect(side*25-8,-18,16,27,8,fill,stroke,2.6)
+        line([side*28,-10,side*28,1],'#f5b7d9',4)
+      }
+    }
+    if(key==='y')line([-5,-29,0,-23,4,-31],stroke,3.2)
+    rect(-26,-24,52,52,9,fill,stroke,2.9)
+    if(key==='g'){
+      for(const side of signs){
+        const x=side*14
+        dot(x,-21,9,fill,stroke,2.6)
+        rect(x-9,-21,18,12,2,fill)
+        dot(x,-20,6,paper)
+        dot(x,-19,3.3,eye)
+        oval(side*17,-7,3.6,2.1,'#ffad7c')
+      }
+      line([-9,-9,[-6,-2,6,-2,9,-9]],eye,2.6)
+    }else local(0,number==null?6:0,1,0,()=>{
+      if(key==='a'){
+        poly([0,-15,[-6,-24,-21,-18,-20,-6],[-19,5,-9,4,0,4],[12,4,20,5,20,-6],[20,-18,7,-23,0,-15]],paper)
+      }
+      for(const side of signs){
+        dot(side*12,-11,3.05,eye)
+        if(key==='o'){
+          line([side*17,-5,side*23,-7],stroke,1.9)
+          line([side*17,-2,side*23,-1],stroke,1.9)
+        }else if(key==='w'||key==='y')oval(side*17,-4,3.7,2.1,'#ff9980')
+      }
+      if(key==='o'||key==='w'||key==='b'){
+        if(key==='b')oval(0,-4,10,7,'#ffdfad')
+        oval(0,-7,key==='b'?4:2.9,2.2,key==='w'?'#e76f6f':eye)
+        line([-6,-3,[-3,0,0,-4],[3,0,6,-3]],eye,2)
+      }else if(key==='r'){
+        rect(-9,-10,18,12,6,'#ffc0b8',stroke,2.1)
+        for(const side of signs)oval(side*3.3,-4,1.5,2.6,stroke)
+      }else if(key==='p'){
+        line([-4,-9,[-5,5,7,5,8,-4],4,-5,[3,-2,3,-7,3,-9]],eye,2.4)
+      }else{
+        poly([-7,-6,0,-10,7,-6,0,0],'#ff9824',stroke,2.1)
+      }
+    })
+    if(number!=null){
+      rect(-17,5,34,20,7,paper)
+      label(number,0,16,20,'#33231f')
+    }
   }
 
   function creature(key, number, t, happy = false) {
@@ -3607,7 +3717,7 @@ function createArtwork(p) {
       }
     })
   }
-  return { brick, creature, platformTrain, train, coin, leaf, icon, colors, ink, cream, skins }
+  return { brick, creature, squareAnimal, platformTrain, train, coin, leaf, icon, colors, ink, cream, skins }
 }
 if (typeof module !== 'undefined') module.exports = createArtwork
 
@@ -4384,8 +4494,16 @@ function createParcelSession(game, platform) {
   function expandSeats(save,d){
     if(!save)return
     const size=game.difficulties[d].cars
+    const initial=save.state
+    // New opening rows are safe only before the first dispatch or player action.
+    if(initial && !initial.intro && game.freePick(initial) && initial.left===initial.total &&
+       !initial.slots.some(Boolean) && !(save.actions||save.history||[]).length &&
+       !(save.target>=0) && !(save.spent && (save.spent.hint || save.spent.undo))){
+      save.state=make(initial.index,d)
+    }
     for(const state of [save.state,...(save.actions||save.history||[])]){
       if(!state || !Array.isArray(state.slots))continue
+      game.upgradeLesson(state)
       while(state.slots.length<size)state.slots.push(null)
     }
   }
@@ -4471,7 +4589,7 @@ function createParcelSession(game, platform) {
     write()
   }
   function shuffle() {
-    if(game.layered(rt.state))return
+    if(game.freePick(rt.state)||game.layered(rt.state))return
     const state = rt.state
     const remain = state.queues.flat ? state.queues.flat() : [].concat(...state.queues)
     if(remain.length<=1) return message('队伍已经排好啦')
@@ -4538,7 +4656,8 @@ function createParcelSession(game, platform) {
   // never write a target into the paid hint or modify the player's position.
   let coached=null
   function lesson(){
-    const s=rt.state,stage=game.stage(s),turn=s.turn||s.serial||rt.actions.length
+    const s=rt.state,stage=game.stage(s)
+    const turn=s.turn??s.serial??s.dispatches??rt.actions.length
     const empty={stage,lane:-1,risks:[],turn}
     if(!s.left || rt.mode || rt.toast || rt.target>=0)return empty
     if(s.relay>=0)return {...empty,lane:s.relay,text:'按彩旗指示，点第 '+(s.relay+1)+' 列'}
@@ -4546,8 +4665,10 @@ function createParcelSession(game, platform) {
       return {...empty,text:stage===1?'现在自己选，长按前排可预览':'最后一段，卡住时可以点「提示」'}
     }
     if(rt.flights.length || rt.rides.some(r=>r && r.done) || status(s)==='working'){
-      if(s.index===0 && turn===1)return {...empty,text:'数字是要搬的砖数，搬完就空出车位'}
-      return {...empty,text:s.index===0 && turn===2 && game.layered(s)?'清空蓝框外的砖，下一圈就解冻':'搬运中，装满后自动下车'}
+      if(s.index===0 && turn===1)return {...empty,text:'它会自动搬走同色的砖'}
+      if(s.index===1 && turn===1)return {...empty,text:'数字减到 0，车位就空出来了'}
+      if(s.index===4 && game.layered(s) && turn===1 && !s.wave)return {...empty,text:'搬完蓝框外的砖，中心就解冻'}
+      return {...empty,text:'搬运中，装满后自动下车'}
     }
     const key=[turn,s.left,s.wave,...s.queues.map(q=>q.length+':'+(q[0]&&q[0].id))].join('/')
     if(coached && coached.s===s && coached.key===key)return coached.result
@@ -4609,14 +4730,15 @@ function createParcelSession(game, platform) {
     const before=clone(s)
     const seats=game.depart(s,lane,free)
     if(!seats.length)return
+    if(!game.layered(s))s.dispatches=(s.dispatches??rt.actions.length)+1
     remember(before)
     if(s.banks)before.queues.forEach((q,i)=>{
       if(q.length && game.frost(before,q[0],i) && !game.frost(s,q[0],i)){
         rt.thawed[i]={id:q[0].id,at:now.ui}
       }
     })
-    if(game.layered(s)){
-      const {load,need}=game.capacity(before,lane)
+    if(game.trackCombo(s)){
+      const {load,need}=game.layered(s)?game.capacity(before,lane):game.inspect(before,lane,free)
       const fits=load===need
       s.combo=fits?(s.combo||0)+1:0
       s.best=Math.max(s.combo,s.best||0)
@@ -4650,7 +4772,7 @@ function createParcelSession(game, platform) {
       sound('hint')
     }else if(front.duo)message('两个伙伴占两格，一起搬砖',1.25)
     else if(s.combo===goal())message(playing()?'连装达标！通关再得一星':'六连装满！通关后盖上闪电印章',1.4)
-    else if(!rim(s)[front.color])message(game.layered(s)?'这只要留在车上等下一圈':'同色砖还在里面，先搬外层吧',1.45)
+    else if(!game.freePick(s) && !rim(s)[front.color])message(game.layered(s)?'这只要留在车上等下一圈':'同色砖还在里面，先搬外层吧',1.45)
     rt.next=Math.max(rt.next,now.t+(profile.motion?.24:.05))
     sound('hop',lane)
     write()
@@ -4755,8 +4877,8 @@ function createParcelSession(game, platform) {
       return
     }
     if(!rt.mode && id.startsWith('lane')) {board(+id.slice(4));return}
-    if(!rt.mode && id==='queue') {message('先点前排的小动物'); return}
-    if(!rt.mode && id==='picture') {message('点前排的小动物，让它来搬砖');return}
+    if(!rt.mode && id==='queue') {message('先点最上排的方块动物'); return}
+    if(!rt.mode && id==='picture') {message(game.freePick(s)?'点前排的动物，自动搬走同色砖':'先点和外层砖同色的动物');return}
     if(!rt.mode && id.startsWith('car')) {
       const k=+id.slice(3), o=s.slots[k]
       message(o ? (rim(s)[o.color]?'正在搬砖，还剩 '+o.n+' 块':'外层没有同色砖，正在等待'):'点前排的小动物上车')
@@ -4772,7 +4894,7 @@ function createParcelSession(game, platform) {
       if(lane<0)return message(remaining('undo')?'当前队伍走不通了，试试撤回':'当前队伍走不通了，请重开本关')
       const o = s.queues[lane][0]
       const match=!!rim(s)[o.color]
-      if(!game.layered(s) && !match)return message('外层颜色对不上，试试重排队伍')
+      if(!game.layered(s) && !game.freePick(s) && !match)return message('外层颜色对不上，试试重排队伍')
       rt.target=lane
       rt.spent.hint++
       write()
@@ -4942,7 +5064,7 @@ function startParcelGame(platform) {
   const valley = (common ? require('./valley.js') : createValley)(p)
   const rt = (common ? require('./session.js') : createParcelSession)(rules,platform)
   const { rect, oval, dot, poly, line, local, label, fade, grad, paw, spark, tau } = p
-  const { ink, cream, coin, leaf, icon, creature, train, brick, colors, skins } = art
+  const { ink, cream, coin, leaf, icon, creature, squareAnimal, train, brick, colors, skins } = art
   const { sin, cos, min, max, abs, pow, PI, floor } = Math
   const { profile, now } = rt
   const ctx = canvas.getContext('2d'), bg=platform.layer(), picture=platform.layer()
@@ -4997,7 +5119,7 @@ function startParcelGame(platform) {
   }
   function scenery() {
     const { state:s }=rt
-    const key=s.index+'-'+(s.diff||0)+'-'+l.H+'-'+l.w+'-'+!!profile.scenery
+    const key=s.index+'-'+(s.diff||0)+'-'+rules.layered(s)+'-'+l.H+'-'+l.w+'-'+!!profile.scenery
     if(bgKey!==key) {
       l.chapter=floor(s.index/8)
       const count=s.slots.length
@@ -5052,7 +5174,7 @@ function startParcelGame(platform) {
   }
   function tiles() {
     const s=rt.state, d=l.brick
-    const key=s.index+'-'+(s.diff||0)+'-'+s.board.join('')
+    const key=s.index+'-'+(s.diff||0)+'-'+s.wave+'-'+s.board.join('')
     const depths=rules.layered(s) && rules.plan(s.index).depth
     const padding=12, width=s.w*d+padding*2, height=s.h*d+padding*2
     if(pictureKey!==key) {
@@ -5156,7 +5278,7 @@ function startParcelGame(platform) {
     rect(edge-56,y-15,113,30,14,thaw||last?'#c9f6d7':'#d7f5ff')
     const tone=thaw||last?'#096450':'#114e7a'
     if(!last && !thaw)snow(edge-42,y,.83,tone)
-    const text=thaw?'第 '+(s.wave+1)+' 圈已解冻':last?'还剩 '+remaining+' 块':remaining+' 块后解冻'
+    const text=thaw?(s.index===4?'中心已解冻':'第 '+(s.wave+1)+' 圈已解冻'):last?'还剩 '+remaining+' 块':remaining+' 块后解冻'
     label(text,edge+(thaw||last?0:11),y+1,15.1,tone)
     target(last||thaw?'plan':'iceBrick',edge,y,115,38)
   }
@@ -5457,11 +5579,11 @@ function startParcelGame(platform) {
     })
   }
   function toolsBar() {
-    const s=rt.state,layers=rules.layered(s)
+    const s=rt.state,layers=rules.layered(s),open=rules.freePick(s)
     const {buttons:y,toolPitch:gap,wide}=l
     const edge=187+wide*54
-    const ids=['daily','undo','hint',layers?'plan':'shuffle','speed']
-    const captions=['专列','撤回','提示',layers?'计划':'重排',profile.speed+'×']
+    const ids=['daily','undo','hint',layers?'plan':open?'help':'shuffle','speed']
+    const captions=['专列','撤回','提示',layers?'计划':open?'玩法':'重排',profile.speed+'×']
     ids.forEach((id,i)=>{
       const x=[-edge,-gap,0,gap,edge][i],canCount=s.diff && (i===1||i===2)
       const disabled=(i===1 && !rt.actions.length)|| (canCount && !rt.remaining(id))
@@ -5502,13 +5624,12 @@ function startParcelGame(platform) {
     else if(!txt && o){
       const who=colors[o.color][4]
       if(!turn && !s.index && !o.duo)txt='点绿框里的'+who+'，搬 '+report.load+' 块'+palette[o.color]+'砖'
-      else if(s.index===0 && turn===1)txt='点绿框里的'+who+'，数字 '+o.n+' 表示搬 '+o.n+' 块'
+      else if(s.index===0 && turn===1)txt=who+'的数字是 '+o.n+'，能搬 '+o.n+' 块'+palette[o.color]+'砖'
+      else if(s.index===0 && turn===2)txt='前排任意一只都能搬，试试别的颜色'
       else if(!turn && s.index<8){
-        txt=[null,'看动物手里的数字，选能装满的','蓝框里的砖要等下一圈','留一个空位给能装满的动物',
-          '长按前排，预览能搬的砖','点「计划」看后面几圈','先让能装满的动物上车','试试连续装满 6 次'][s.index]
-        if(s.index===2 && !rules.layered(s))txt='先搬外圈，露出里面的同色砖'
-        if(!rules.layered(s) && s.index===5)txt='颜色不合适时点「重排」'
-        if(!rules.layered(s) && s.index===7)txt='留意剩余车位，先选同色动物'
+        txt=[null,'长按前排，看看它会搬哪些砖','先搬外层，里面的砖露出来才能搬','没装满会占位，先选能装满的',
+          '中心冻住了，先搬完蓝框外的砖','点「计划」看下一圈有哪些颜色','先让能装满的动物上车','试试连续装满 6 次'][s.index]
+        if(s.index>=4 && !rules.layered(s))txt='颜色对不上时，点「重排」'
       }
       else if(!turn && s.index<16 && report.load===report.need)txt='先选能装满的动物，给后排留空位'
       else if(report.load<report.need)txt=report.load?'绿框能搬 '+report.load+' 块，还要占位等砖':'先派绿框里的动物，让后排上来'
@@ -5518,7 +5639,6 @@ function startParcelGame(platform) {
       else if(o.flower)txt='用 1 滴花蜜，派出花朵'
       else if(o.spring)txt='派出弹簧，让队尾跳到前面'
       else if(o.relay)txt='派出彩旗后，要点第 '+o.relay+' 列'
-      else if(s.index===0 && turn===2 && rules.layered(s))txt='先搬完蓝框外的砖，里面才会解冻'
       else txt='点绿框里的'+who+'，搬 '+report.load+' 块'+palette[o.color]+'砖'
       tone='#07684d'
     }
@@ -5531,6 +5651,7 @@ function startParcelGame(platform) {
       txt='点冻住的动物，查看解冻方法'
       tone='#155989'
     }
+    if(!txt && rules.freePick(s))txt=stage===2?'还剩 '+s.left+' 块，搬完就过关':'点前排搬同色砖，长按可预览'
     if(!txt && free===1){txt='只剩一格，长按预览再派车';tone='#a54219'}
     if(!txt && free<s.slots.length)txt='没装满会占位，先派能装满的动物'
     if(!txt && stage===1 && s.combo>=2)txt='已连续装满 '+s.combo+' 次，长按预览下一步'
@@ -5570,11 +5691,12 @@ function startParcelGame(platform) {
           const cy=front+4
           const selected=!inspection && i===guide.lane
           const risky=!inspection && guide.risks.includes(i)
-          const fill=selected?'#d3f8dd':risky?'#ffe5c6':'#fffaf3'
-          const edge=selected?'#00825c':risky?'#e37121':'#d6b88c'
-          rect(x-w/2,cy-33,w,65,17,fill,edge,selected||risky?4:2)
-          if(inspection && inspection.lane===i)rect(x-w/2-4,cy-34,w+8,65,25,null,inspection.warn?'#dc4127':'#059862',5)
-          if(relay)rect(x-w/2-3,cy-33,w+6,64,23,null,'#f044ad',4+sin(time*7))
+          const inspecting=inspection && inspection.lane===i
+          const danger=inspecting?inspection.warn:risky
+          if(selected || risky || inspecting || relay){
+            const edge=relay?'#c43889':danger?'#d8621f':'#00825c'
+            rect(x-35*size,front-33*size,70*size,68*size,14,relay?'#ffe0ee':danger?'#ffe5c6':'#d3f8dd',edge,3.6)
+          }
           if(!order) {
             paw(x,cy-3,1.44,'#d9a357',-.14)
             continue
@@ -5587,9 +5709,8 @@ function startParcelGame(platform) {
         if(level)target(level===1&&q[0].duo?'lane'+i:'queue',px,y,70*z,59*z)
         fade((1-.108*row)*(level===2?1-slide*slide:1),()=>{
           if(!level && !ice && (reason==='relay'||reason==='flower'))p.ctx.globalAlpha*=.66
-          oval(px,y+26*z,30*z,7*z,'#95451a4a')
           if(ice)iceCase(px,y,z,ice,true)
-          local(px,y+(ice?2:up),z*(ice?.88:1),0,()=>creature(order.color,order.n,ice?0:time*.82+i*1.8+level*.32))
+          local(px,y+(ice?4:up),z*(ice?.82:1),0,()=>squareAnimal(order.color,order.n))
           if(ice)iceCase(px,y,z,ice,false)
           if(s.index>=16){
             if(!level && !ice && (reason==='relay'||reason==='flower'))p.ctx.globalAlpha/=.66
@@ -5650,7 +5771,7 @@ function startParcelGame(platform) {
       const y=front+(r.row||0)*stride*(1-join)+(rail-48-front)*join-away*12
       const sc=z*(1-away)
       local(x,y,sc,0,()=>{
-        creature(r.color,r.n || null,time+k,!!away)
+        squareAnimal(r.color,r.n || null)
         if(!work && r.n && join===1 && !rt.flights.some(f=>f.slot===k)){
           rect(17,-31,26,16,7,'#fff7d6',ink,2.2)
           for(let i=0;i<3;i++)dot(23+i*6,-23+sin(time*5+i),1.6,ink)
@@ -5686,6 +5807,7 @@ function startParcelGame(platform) {
         result.advance?'进入下一圈':result.load===result.need?'能装满':'还差 '+(result.need-result.load)+' 块'
       detail=(result.seats===2?'双人':'单人')+'  ·  '+(rules.layered(s)?'本圈':'可搬')+' '+result.load+'/'+result.need+'  ·  '+event
     }
+    if(rules.freePick(s) && !result.reason)detail=colors[o.color][4]+'会搬走 '+result.load+' 块同色砖'
     inspection={...result,lane,detail,warn:!!result.why||result.stuck}
   }
   function highlight(){
@@ -5770,7 +5892,7 @@ function startParcelGame(platform) {
     rect(-157,y+122,314,82,14,'#f5d493','#cc8c4a',2)
     if(workers.length)workers.forEach((o,k)=>{
       const x=(k-(workers.length-1)/2)*min(93,305/workers.length)
-      local(x,y+149,.7,0,()=>creature(o.color,null,0))
+      local(x,y+149,.7,0,()=>squareAnimal(o.color,null))
       label('缺 '+o.n+' 块',x,y+187,workers.length>4?13.5:15.5,ink)
     })
     else label('前排都被机关拦住了',0,y+163,18,clay)
@@ -5806,7 +5928,7 @@ function startParcelGame(platform) {
       shop:['车头换装',663],
       album:['旅行明信片',535],
       stuck:[s.slots.every(Boolean)?'车厢满啦':'队伍堵住啦',452],
-      won:rt.playing()?['专列到站！',442]:[rt.progress().length===rules.levels.length?'全线通车！':s.index===rules.levels.length-1?'终点到站！':'搬运完成！',rules.layered(s)?435:398]
+      won:rt.playing()?['专列到站！',442]:[rt.progress().length===rules.levels.length?'全线通车！':s.index===rules.levels.length-1?'终点到站！':'搬运完成！',rules.trackCombo(s)?435:398]
     }
     const [heading,h]=boxes[mode], w=386, y=cy-h*.5
     if(mode==='won' && profile.motion) {
@@ -5834,7 +5956,7 @@ function startParcelGame(platform) {
     if(mode==='daily')timetable(y)
     else if(mode==='difficulty'){
       note('三种难度分别保存进度',60,17)
-      const instructions=['前 16 关可重排，新章不限提示','逐圈解冻，撤回 3 次，提示 2 次','逐圈解冻，撤回 1 次，提示 1 次']
+      const instructions=['可撤回最近 48 步，提示不限次数','每关可撤回 3 次，提示 2 次','每关可撤回 1 次，提示 1 次']
       rules.difficulties.forEach((entry,i)=>{
         const selected=i===(s.diff||0)
         button('mode'+i,0,y+129+i*109,318,90,()=>{
@@ -5884,7 +6006,7 @@ function startParcelGame(platform) {
           const ice=rules.frost(s,o,i)
           if(ice)rect(x-36,cy-dy*.5+1,72,dy-2,9,'#b7efff','#116592',1.8)
           else if(!j)rect(x-36,cy-dy*.5+1,72,dy-2,11,s.relay===i?'#ffc9ed':'#ffda58',s.relay===i?'#bc278a':'#b46a23',1.8)
-          local(x+(ice?5:-10),cy-1,(ice?.39:.5)*scale,0,()=>creature(o.color,null,1))
+          local(x+(ice?5:-10),cy-1,(ice?.39:.5)*scale,0,()=>squareAnimal(o.color,null))
           label(o.n,x+(ice?25:18),cy+1,min(ice?14.5:16.8,dy*.64),ink)
           if(ice)iceBadge(x-20,cy,min(.67,dy/26),ice)
           if(s.index>=16){
@@ -5926,27 +6048,32 @@ function startParcelGame(platform) {
     } else if(mode==='rules'){
       specialGuide(s,y)
     } else if(mode==='help'){
-      const tips=rules.layered(s)?[
-        ['点前排的动物上车','手里的数字是要搬的砖数。'],
+      const tips=rules.freePick(s)?[
+        ['点最上排的方块动物','绿框是推荐，也能选其他颜色。'],
+        ['自动搬走同色砖','图案里任何位置的砖都能搬。'],
+        ['看动物下方的数字','数字减到 0，车位就空出来。'],
+        ['长按前排试一试','松开结束预览，轻点才上车。']
+      ]:rules.layered(s)?[
+        ['点前排的动物上车','下方数字是要搬的砖数。'],
         ['蓝框内的砖已冻结','搬完蓝框外，下一圈就解冻。'],
         ['只有 '+s.slots.length+' 节车厢能用','没装满就会占座，等下一圈。'],
         ['长按动物预览','绿框推荐，橙框表示会堵车。']
       ]:[['点前排的小动物上车','数字是它这次要搬的砖数。'],['只能搬外层的同色砖','里面的砖露出来后才可以搬。'],['留意 '+s.slots.length+' 个车位','等不到同色砖就会占着车位。'],['卡住时试试撤回','也可以用提示或重排队伍。']]
       tips.forEach(([a,b],i)=>{
         const dy=y+83+i*78
-        if(!i)local(-122,dy+5,.79,0,()=>creature('g',12,0))
+        if(!i)local(-122,dy+5,.79,0,()=>squareAnimal('g',12))
         if(i===1) {
           if(rules.layered(s)){
             brick(-148,dy-13,25,'w')
             iceTile(-121,dy-12,25,'w')
-          }else for(let j=0;j<4;j++)brick(-144+(j%2)*21,dy-17+floor(j/2)*21,21,j===1?'b':'o')
+          }else for(let j=0;j<4;j++)brick(-144+(j%2)*21,dy-17+floor(j/2)*21,21,j===1?'b':rules.freePick(s)?'g':'o')
         }
         if(i===2) for(let j=0;j<s.slots.length;j++){
           const x=-122+(j-(s.slots.length-1)*.5)*14
           rect(x-6,dy-4,12,18,3,'#fcbf53',ink,1.6)
           dot(x,dy+16,2.7,ink)
         }
-        if(i===3)icon(rules.layered(s)?'hint':'undo',-122,dy,1.2)
+        if(i===3)icon(rules.layered(s)||rules.freePick(s)?'hint':'undo',-122,dy,1.2)
         label(a,-78,dy-10,20,ink,null,null,900,'left')
         label(b,-78,dy+17,15.7,clay,null,null,600,'left')
       })
@@ -5981,7 +6108,7 @@ function startParcelGame(platform) {
         label('+ '+rt.winReward,68,y+161,25,'#ffda3e',ink,4)
       } else label('本关已完成',45,y+160,17,clay)
       const final=s.index===rules.levels.length-1
-      const offset=rules.layered(s)?37:0
+      const offset=rules.trackCombo(s)?37:0
       if(offset){
         const text=rt.newStamp?'获得闪电印章！':rt.newRecord?'刷新纪录！':'纪录 '+rt.record(s.index)+' 次'
         if(rt.newStamp)stamp(-128,y+208,.94)
