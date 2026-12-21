@@ -2642,7 +2642,7 @@ const ParcelGame = (() => {
     red:['红灯轮换','有其他可通行的队列时，必须换列。'],
     nectar:['花蜜补给','水滴上车攒 1 滴蜜，花朵上车用 1 滴。'],
     spring:['弹簧插队','弹簧上车后，本列末组弹到队首。'],
-    ice:['隔岸融冰','左右各两列。对岸每派一次，冰减 1。'],
+    ice:['隔岸融冰','左右各两列。另一侧每派一次，冰减 1。'],
     relay:['彩旗接力','彩旗上车后，下一次必须派旗上那列。']
   }
   function features(i) {
@@ -4173,6 +4173,7 @@ function createParcelSession(game, platform) {
     rt.flights = []
     rt.rides = rt.state.slots.map(()=>null)
     rt.waveTime=-10
+    rt.thawed=[]
     rt.flipped=-10
     rt.pops = []
     rt.target = -1
@@ -4379,10 +4380,14 @@ function createParcelSession(game, platform) {
   function freeCars(){
     return rt.state.slots.map((o,k)=>!o && !rt.rides[k]?k:-1).filter(k=>k>=0)
   }
+  function canSeat(lane){
+    const front=rt.state.queues[lane][0]
+    return !!front && freeCars().length>=(front.duo?2:1)
+  }
   function barrierText(lane,why){
     const s=rt.state,front=s.queues[lane][0]
     if(why==='flower')return '花蜜不足，先派带水滴的动物'
-    if(why==='ice')return (lane<2?'右':'左')+'边两列还要派 '+game.frost(s,front,lane)+' 次'
+    if(why==='ice')return '第 '+(lane+1)+' 列冻结，第 '+(lane<2?'3 或 4':'1 或 2')+' 列再派 '+game.frost(s,front,lane)+' 次'
     if(why==='relay')return '彩旗接力，请先派第 '+(s.relay+1)+' 列'
     if(why==='lock')return '先派带 '+front.lock+' 号钥匙的动物'
     if(why==='red')return '红灯亮了，先从别列派一次'
@@ -4420,12 +4425,19 @@ function createParcelSession(game, platform) {
       rt.reject=lane
       rt.rejectAt=now.t
       sound('deny')
-      return message(barrierText(lane,why||'busy'))
+      message(barrierText(lane,why||'busy'),why==='ice'?2.8:1.65)
+      if(why==='ice')rt.toast.iceLane=lane
+      return
     }
     const before=clone(s)
     const seats=game.depart(s,lane,free)
     if(!seats.length)return
     remember(before)
+    if(s.banks)before.queues.forEach((q,i)=>{
+      if(q.length && game.frost(before,q[0],i) && !game.frost(s,q[0],i)){
+        rt.thawed[i]={id:q[0].id,at:now.ui}
+      }
+    })
     if(game.layered(s)){
       const {load,need}=game.capacity(before,lane)
       const fits=load===need
@@ -4548,6 +4560,12 @@ function createParcelSession(game, platform) {
       return
     }
     if(!rt.mode && id==='rules' && s.index>=16){pause('rules');sound('tap');return}
+    if((id==='iceBrick' || id==='iceWhite') && !rt.mode && game.layered(s)){
+      message((id==='iceWhite'?'白砖':'这块砖')+'已冻结，先搬完没有雪花的砖',2.6)
+      rt.toast.frozen=true
+      sound('tap')
+      return
+    }
     if(game.layered(s) && !rt.mode && ['shuffle','queue','plan','picture'].includes(id)){
       rt.planPage=s.wave
       pause('plan')
@@ -4650,7 +4668,7 @@ function createParcelSession(game, platform) {
     const wave=s.wave
     const events=lift(s)
     if(wave!==s.wave){
-      rt.waveTime=t
+      rt.waveTime=now.ui
       rt.toast=null
       sound('winTap')
     }
@@ -4683,7 +4701,7 @@ function createParcelSession(game, platform) {
     }
     if(events.length)rt.saved=false
   }
-  Object.assign(rt,{playing,goal,dailyTotal,stations,look,diagnosis,step,click,write,remaining,limits,unlocked,progress,cards,rewards,record,stamped,
+  Object.assign(rt,{playing,goal,dailyTotal,stations,look,canSeat,diagnosis,step,click,write,remaining,limits,unlocked,progress,cards,rewards,record,stamped,
     parked:page=>archive[diff][page] && archive[diff][page].state.index})
   resume()
   return rt
@@ -4806,7 +4824,7 @@ function startParcelGame(platform) {
     const key=s.index+'-'+(s.diff||0)+'-'+l.H+'-'+l.w
     if(bgKey!==key) {
       l.chapter=floor(s.index/8)
-      const top=rules.layered(s)?151:108, base=l.rail-100
+      const top=rules.layered(s)?182:108, base=l.rail-100
       l.brick=min((l.right*2-46)/s.w,(base-top)/s.h,438/s.w,25)
       l.boardW=s.w
       l.boardH=s.h
@@ -4821,6 +4839,34 @@ function startParcelGame(platform) {
     ctx.drawImage(bg,0,0)
     coords(ctx)
     valley.moving(l,profile.motion?now.t:0)
+  }
+  // Frozen white tiles need their own ink. A pale glint alone vanishes on cream.
+  function iceTile(x,y,d,key) {
+    const white=key==='w'
+    rect(x+.25,y+.4,d-.5,d-.45,d*.14,white?'#c7f0ff':'#57b7e559',white?'#3281ad':'#216b9b95',d*.065)
+    poly([x+.08*d,y+d*.59,x+d*.54,y+.09*d,x+d*.79,y+.09*d,x+.08*d,y+d*.84],white?'#f6ffff':'#e6ffff59')
+    line([x+.12*d,y+.38*d,x+.12*d,y+.13*d,x+.52*d,y+.13*d],'#eeffffdb',d*.078)
+    // Use a small, simple six-arm flake so adjacent tiles still form a legible picture.
+    const cx=x+d*.5,cy=y+d*.51,r=d*(white?.288:.214)
+    const flake=white?'#07588d':key==='y'||key==='g'?'#1b587cbb':'#ffffffce'
+    for(let j=0;j<3;j++){
+      const dx=sin(j*PI/3)*r,dy=cos(j*PI/3)*r
+      line([cx-dx,cy-dy,cx+dx,cy+dy],flake,d*(white?.1:.078))
+    }
+  }
+  function iceRim(s,depths,d){
+    // Trace only exposed edges. Adjacent ice tiles share one continuous outline.
+    const border=[]
+    depths.forEach((v,i)=>{
+      if(v<=s.wave)return
+      const col=i%s.w,x=col*d,y=floor(i/s.w)*d
+      if(!col || depths[i-1]<=s.wave)border.push([x,y,x,y+d])
+      if(col===s.w-1 || depths[i+1]<=s.wave)border.push([x+d,y,x+d,y+d])
+      if(i<s.w || depths[i-s.w]<=s.wave)border.push([x,y,x+d,y])
+      if(i>=depths.length-s.w || depths[i+s.w]<=s.wave)border.push([x,y+d,x+d,y+d])
+    })
+    for(const edge of border)line(edge,'#07517a',d*.19)
+    for(const edge of border)line(edge,'#8ff6ff',d*.092)
   }
   function tiles() {
     const s=rt.state, d=l.brick
@@ -4843,18 +4889,24 @@ function startParcelGame(platform) {
           else if(layer===1)rect(x-3.7,y-3.7,d+7.4,d*1.17+7,d*.34,'#fffdeb')
           else {
             brick(x,y,d,key)
-            if(depths && depths[i]>s.wave){
-              rect(x+.3,y+.6,d-.6,d-.5,d*.15,'#b6ddf663')
-              poly([x+1,y+d*.55,x+d*.52,y+1,x+d*.85,y+1,x+1,y+d*.87],'#e2faff52')
-              if(depths[i]===s.wave+1 && (i+i%s.w)%4===0)snow(x+d*.5,y+d*.54,d*.036)
-            }
+            if(depths && depths[i]>s.wave)iceTile(x,y,d,key)
           }
         })
       }
+      if(depths)iceRim(s,depths,d)
       p.use(ctx)
       pictureKey=key
     }
     ctx.drawImage(picture,l.x0-padding,l.y0-padding,width,height)
+    if(depths && profile.motion && now.ui-rt.waveTime<.7){
+      const u=(now.ui-rt.waveTime)/.7
+      fade(1-u,()=>depths.forEach((v,i)=>{
+        if(v!==s.wave || s.board[i]==='.')return
+        const x=l.x0+i%s.w*d,y=l.y0+floor(i/s.w)*d
+        rect(x+.4,y+.4,d-.8,d-.8,d*.14,'#ffe05855','#fffdec',2.1)
+        if(i%3===1)spark(x+d*.5,y+d*(.5-u),d*(.42-.24*u),'white',u*1.2)
+      }))
+    }
     target('picture',0,l.boardCY,s.w*d,s.h*d)
   }
   function target(id,x,y,w,h) {
@@ -4906,6 +4958,20 @@ function startParcelGame(platform) {
       })
     })
   }
+  function iceLegend(s,total) {
+    const remaining=Object.values(s.stock).reduce((a,b)=>a+b,0)
+    const last=s.wave+1===total, thaw=now.ui-rt.waveTime<1.65
+    const y=158, x=-166, fill=thaw||last?'#12675c':'#114e7a'
+    const title=thaw?'第 '+(s.wave+1)+' 圈已解冻':last?'最后一圈':'雪花砖已冻结'
+    const info=last?'再搬 '+remaining+' 块就过关了':'再搬 '+remaining+' 块解冻下一圈'
+    rect(x,y-15,332,30,15,fill,'#e7ffff',2)
+    rect(x+2,y-13,134,26,13,thaw||last?'#b9f5b6':'#bcefff')
+    if(thaw||last)spark(x+18,y,8,fill,.16)
+    else snow(x+18,y,.94,fill)
+    label(title,x+80,y+1,15.6,fill)
+    label(info,67,y+1,16.3,'#ffffff')
+    target(last?'plan':'iceBrick',0,y,332,31)
+  }
   function manifest() {
     const s=rt.state
     if(!rules.layered(s))return
@@ -4913,6 +4979,7 @@ function startParcelGame(platform) {
     const all=rules.plan(s.index).rings
     const n=Object.keys(counts).filter(c=>counts[c]).length
     if(!n)return
+    iceLegend(s,all.length)
     const w=98+min(316,n*51), y=121
     button('plan',0,y,w,33,()=>{
       rect(-w/2,-16,w,33,16,'#6b3d29',ink,2.5)
@@ -4921,11 +4988,11 @@ function startParcelGame(platform) {
       local(43,0,min(.99,(w-97)/min(n*58,328)),0,()=>stockLine(counts,0))
     })
   }
-  function snow(x,y,size) {
+  function snow(x,y,size,color='#efffff') {
     local(x,y,size,0,()=>{
       for(let i=0;i<3;i++){
-        line([-9,0,9,0],'#efffff',2.7)
-        for(let k of [-1,1])line([5*k,-3,8*k,0,5*k,3],'#efffff',1.8)
+        line([-9,0,9,0],color,2.7)
+        for(let k of [-1,1])line([4.5*k,-3,7.5*k,0,4.5*k,3],color,2.1)
         p.ctx.rotate(PI/3)
       }
     })
@@ -4980,11 +5047,37 @@ function startParcelGame(platform) {
       }
     })
   }
+  function iceBadge(x,y,z,n,thawed=false) {
+    local(x,y,z,0,()=>{
+      const w=thawed||n>9?50:42
+      rect(-w/2,-12,w,24,10,thawed?'#08765c':'#074e89','#f3ffff',2.2)
+      if(thawed)label('解冻',0,1,15,'#edffba')
+      else {
+        snow(-w/2+11,0,.88)
+        label(n,9,1,n>9?16.8:19,'#ffffff')
+      }
+    })
+  }
+  function iceCase(x,y,z,n,back) {
+    local(x,y,z,0,()=>{
+      const edge=[-38,-22,-28,-31,26,-31,38,-20,38,23,28,33,-28,33,-38,23]
+      if(back){
+        poly(edge,grad(-31,33,'#e1ffff','#7ad6fd','#419fd9'),'#075483',3.3)
+        return
+      }
+      poly(edge,'#82dfff3b','#efffff',2.2)
+      poly([-36,-20,-28,-29,-12,-29,-36,-2],'#ffffffad')
+      poly([-36,5,-23,-6,-36,16],'#e3fffee6')
+      poly([36,2,36,21,28,30,14,30],'#aeffffc9')
+      line([-35,19,-27,29,-19,29],'#ffffff',3)
+      line([34,-9,34,2],'#efffff',2.7)
+      iceBadge(20,-22,1,n)
+    })
+  }
   function token(s,o,x,y,z,lane) {
     if(o.drop)mark('drop',x,y,z)
     else if(o.flower)mark('flower',x,y,z)
     else if(o.spring)mark('spring',x,y,z)
-    else if(o.ice && rules.frost(s,o,lane))mark('ice',x,y,z,rules.frost(s,o,lane))
     else if(o.relay)mark('relay',x,y,z,o.relay)
     else if(o.key)mark('key',x,y,z,o.key)
     else if(o.lock && !rules.access(s,o))mark('lock',x,y,z,o.lock)
@@ -5150,9 +5243,9 @@ function startParcelGame(platform) {
     }
     if(i<3) {
       const row=y+132+i*75
-      snow(-134,row,1.4)
+      mark('ice',-134,row,1.14)
       label('逐圈解冻',-103,row-13,19,clay,null,null,900,'left')
-      label('清空本圈的砖，下一圈才会解冻。',-103,row+13,14.8,ink,null,null,700,'left')
+      label('先搬完亮砖，下一圈雪花砖就解冻。',-103,row+13,14.8,ink,null,null,700,'left')
     }
     if(i<2){
       rect(-143,y+266,286,96,17,'#f6cf91','#cd9654',2)
@@ -5278,7 +5371,7 @@ function startParcelGame(platform) {
     const y=l.rail+41
     if(inspection || (rt.toast && !rt.mode))return
     const occupied=rt.state.slots.filter(Boolean)
-    let warning=false
+    let warning=false, icy=false
     let txt='点击前排小动物，搬走外层同色砖'
     if(rt.state.left===0)txt='全部装车，准备出发！'
     else if(rules.layered(rt.state)){
@@ -5288,14 +5381,21 @@ function startParcelGame(platform) {
         txt='彩旗接力！请派第 '+(s.relay+1)+' 列'
         warning=true
       }
-      else if(now.t-rt.waveTime<1.15)txt='第 '+(s.wave+1)+' 圈解冻了！'
+      else if(s.queues.some((q,i)=>q.length && rules.frost(s,q[0],i))){
+        icy=true
+        const cold=s.queues.map((q,i)=>q.length && rules.frost(s,q[0],i))
+        const left=cold[0]||cold[1],right=cold[2]||cold[3]
+        txt=left&&right?'左右各两列，派一边给另一边解冻':
+          left?'派第 3 或 4 列，左边冰层减 1':'派第 1 或 2 列，右边冰层减 1'
+      }
+      else if(now.ui-rt.waveTime<1.65)txt='雪花消失啦，看看新一圈有哪些颜色'
       else if(s.index>=16 && !s.turn){
         txt=['先派带钥匙的动物，开同号锁','爱心连着的两只要一起上车','每派 '+s.period+' 次，各列前两组互换','派车后亮红灯，下次要换列',
           '派水滴攒花蜜，派花朵花掉一滴','派出弹簧，队尾会跳到最前面',
           '左右各两列，派一边给另一边融冰','彩旗上的数字决定下一次派哪列'][floor(s.index/8)-2]
       }
       else if(s.period && s.turn%s.period===s.period-1)txt='下一次派车后，前两组互换'
-      else if(!rt.actions.length)txt='轻点上车，长按预览能搬走的砖'
+      else if(!rt.actions.length)txt=s.index===0?'点前排动物，先搬没有雪花的同色砖':'轻点上车，长按预览能搬走的砖'
       else if(occupied.length && rules.status(s)==='ready'){
         txt='还剩 '+free+' 个空位，看看谁能装满'
         warning=free===1
@@ -5310,6 +5410,12 @@ function startParcelGame(platform) {
     } else if(occupied.length || rt.flights.length)txt='搬完就下车，再派下一只'
     else if(rt.actions.length)txt='选一只小动物上车吧'
     const w=txt.length*17+65
+    if(icy){
+      rect(-w/2,y-16,w,32,16,'#0c5381','#e4ffff',2.3)
+      snow(-w/2+20,y,1)
+      label(txt,10,y+.65,16.7,'#ffffff',null,null,800)
+      return
+    }
     const color=warning?'#963c22':'#753b21'
     rect(-w/2,y-14,w,33,16.5,'#b7723733')
     rect(-w/2,y-16,w,32,16,warning?'#fff2aa':'#fff5d3','#c7833a',2.2)
@@ -5323,6 +5429,8 @@ function startParcelGame(platform) {
     const size=1.02+wide*.075
     const bump=sin(time*4)*2
     const array=rules.rim(s)
+    const asking=inspection && inspection.why==='ice'?inspection.lane:
+      !inspection && rt.toast && rt.toast.iceLane!==undefined?rt.toast.iceLane:-1
     lanes.forEach((x,i)=>{
       const shake=profile.motion&&rt.reject===i?clamp(1-(t-rt.rejectAt)/.3):0
       x+=shake*sin(shake*PI*5)*6
@@ -5358,15 +5466,18 @@ function startParcelGame(platform) {
           target('lane'+i,x,front+2,w+8,76)
         }
         const z=(1-row*.176)*size
-        const dy=sin(time*3.1+i*1.52+level*.71)*1.52
+        const ice=rules.frost(s,order,i)
+        const dy=ice?0:sin(time*3.1+i*1.52+level*.71)*1.52
         const up=level?0:clicked==='lane'+i?3:chosen===i || hover?-5:0
         if(level)target(level===1&&q[0].duo?'lane'+i:'queue',px,y,70*z,59*z)
         fade((1-.108*row)*(level===2?1-slide*slide:1),()=>{
-          if(!level && (reason==='relay'||reason==='ice'||reason==='flower'))p.ctx.globalAlpha*=.66
+          if(!level && !ice && (reason==='relay'||reason==='flower'))p.ctx.globalAlpha*=.66
           oval(px,y+26*z,30*z,7*z,'#95451a4a')
-          local(px,y+dy+up,z,0,()=>creature(order.color,order.n,time*.82+i*1.8+level*.32))
+          if(ice)iceCase(px,y,z,ice,true)
+          local(px,y+dy+(ice?2:up),z*(ice?.88:1),0,()=>creature(order.color,order.n,ice?0:time*.82+i*1.8+level*.32))
+          if(ice)iceCase(px,y,z,ice,false)
           if(s.index>=16){
-            if(!level && (reason==='relay'||reason==='ice'||reason==='flower'))p.ctx.globalAlpha/=.66
+            if(!level && !ice && (reason==='relay'||reason==='flower'))p.ctx.globalAlpha/=.66
             token(s,order,px+27*z,y-15*z,z*(level?.82:.98),i)
             if(order.duo && level<2){
               const xx=px-29*z
@@ -5381,6 +5492,19 @@ function startParcelGame(platform) {
             }
           }
         })
+      }
+      if(asking>=0 && (i<2)!==(asking<2) && !reason && rt.cooldowns[i]<=t && rt.canSeat(i)){
+        rect(x-43-wide*6,front-30,86+wide*12,68,21,null,'#006a54',5)
+        rect(x-42-wide*6,front-29,84+wide*12,66,20,null,'#bcff67',3)
+      }
+      const thaw=rt.thawed[i]
+      if(thaw && q.length && q[0].id===thaw.id && now.ui-thaw.at<1.6){
+        const u=clamp((now.ui-thaw.at)/.55)
+        iceBadge(x+18,front-23,.98,0,true)
+        if(profile.motion && u<1)for(let k=0;k<8;k++){
+          const a=k*PI/4
+          spark(x+cos(a)*(27+u*18),front+sin(a)*(19+u*18),8*(1-u),k%2?'#fff':'#79fbff',a+u)
+        }
       }
       if(s.index>=48 && q.length){
         const shade=relay?'#9123a5':rules.features(s.index).ice?(i<2?'#1a78ac':'#8551a5'):'#ad622c'
@@ -5512,7 +5636,7 @@ function startParcelGame(platform) {
     label(inspection.detail,0,y+1,16.3,cream)
     rect(-134,l.buttons-23,268,46,20,'#543322',cream,2)
     paw(-109,l.buttons,.95,'#ffe273',-.25)
-    label('松开结束预览，轻点发车',10,l.buttons,17.6,cream)
+    label(inspection.why==='ice'?'冰层归零后才能发车':'松开结束预览，轻点发车',10,l.buttons,17.6,cream)
   }
   function star(x,y,r,active){
     const path=[]
@@ -5671,8 +5795,8 @@ function startParcelGame(platform) {
         const parts=[]
         if(mods.nectar)parts.push('花蜜 '+s.nectar)
         if(s.relay>=0)parts.push('接力第 '+(s.relay+1)+' 列')
+        else if(mods.ice)parts.push('派一侧，另一侧冰层减 1')
         else if(mods.spring)parts.push('弹簧让末组跳到最前')
-        else if(mods.ice)parts.push('派左融右，派右融左')
         else if(mods.relay)parts.push('彩旗指定下一列')
         if(parts.length)info=parts.join('   ·   ')
       }
@@ -5685,9 +5809,12 @@ function startParcelGame(platform) {
         rect(x-37,y+195,74,324,14,'#e7b87773','#d5a56b',1.4)
         q.forEach((o,j)=>{
           const cy=y+195+(j+.5)*dy
-          if(!j)rect(x-36,cy-dy*.5+1,72,dy-2,11,s.relay===i?'#ffc9ed':'#ffda58',s.relay===i?'#bc278a':'#b46a23',1.8)
-          local(x-10,cy-1,.5*scale,0,()=>creature(o.color,null,1))
-          label(o.n,x+18,cy+1,min(16.8,dy*.64),ink)
+          const ice=rules.frost(s,o,i)
+          if(ice)rect(x-36,cy-dy*.5+1,72,dy-2,9,'#b7efff','#116592',1.8)
+          else if(!j)rect(x-36,cy-dy*.5+1,72,dy-2,11,s.relay===i?'#ffc9ed':'#ffda58',s.relay===i?'#bc278a':'#b46a23',1.8)
+          local(x+(ice?5:-10),cy-1,(ice?.39:.5)*scale,0,()=>creature(o.color,null,1))
+          label(o.n,x+(ice?25:18),cy+1,min(ice?14.5:16.8,dy*.64),ink)
+          if(ice)iceBadge(x-20,cy,min(.67,dy/26),ice)
           if(s.index>=16){
             token(s,o,x-26,cy-2,.67,i)
             if(o.duo)mark('duo',x-25,cy+dy/2,.63)
@@ -5729,7 +5856,7 @@ function startParcelGame(platform) {
     } else if(mode==='help'){
       const tips=rules.layered(s)?[
         ['点前排的动物上车','它手里的数字是要搬的砖数。'],
-        ['清空一圈才能解冻','图上方显示本圈的剩余砖数。'],
+        ['雪花砖已冻结','搬完本圈亮砖，下一圈解冻。'],
         ['只有 '+s.slots.length+' 节车厢能用','没装满就会占座，等下一圈。'],
         ['先看看搬运计划','能看后面每圈的砖和全部队伍。']
       ]:[['点前排的小动物上车','数字是它这次要搬的砖数。'],['只能搬外层的同色砖','里面的砖露出来后才可以搬。'],['留意三个车厢','等不到同色砖就会占着车厢。'],['卡住时试试撤回','也可以用提示或重排队伍。']]
@@ -5737,7 +5864,10 @@ function startParcelGame(platform) {
         const dy=y+83+i*78
         if(!i)local(-122,dy+5,.79,0,()=>creature('g',12,0))
         if(i===1) {
-          for(let j=0;j<4;j++)brick(-144+(j%2)*21,dy-17+floor(j/2)*21,21,j===1?'b':'o')
+          if(rules.layered(s)){
+            brick(-148,dy-13,25,'w')
+            iceTile(-121,dy-12,25,'w')
+          }else for(let j=0;j<4;j++)brick(-144+(j%2)*21,dy-17+floor(j/2)*21,21,j===1?'b':'o')
         }
         if(i===2) for(let j=0;j<s.slots.length;j++){
           rect(-151+j*20,dy-4,17,21,4,'#fcbf53',ink,2)
@@ -5813,10 +5943,12 @@ function startParcelGame(platform) {
     highlight()
     if(rt.toast && !inspection){
       const text=rt.toast.text, y=rt.mode?l.H/2+283:l.rail+41
-      const w=32+text.length*17
+      const icy=rt.toast.iceLane!==undefined || rt.toast.frozen
+      const w=min(432,(icy?57:32)+text.length*17)
       fade(clamp((rt.toast.until-now.ui)*6),()=>{
-        rect(-w/2,y-18,w,37,18.5,'#64361e','#fff8d6',2.4)
-        label(text,0,y+1,16.8,cream)
+        rect(-w/2,y-18,w,37,18.5,icy?'#084d7e':'#64361e',icy?'#c1ffff':'#fff8d6',2.4)
+        if(icy)snow(-w/2+20,y,1)
+        label(text,icy?10:0,y+1,16.8,icy?'#ffffff':cream)
       })
     }
   }
@@ -5825,7 +5957,16 @@ function startParcelGame(platform) {
     const a=(x-l.cx)/l.zoom, b=(y-l.cy)/l.zoom
     for(let i=targets.length-1;i>=0;i--){
       const t=targets[i]
-      if(abs(t.x-a)<=t.w*.5 && abs(t.y-b)<=t.h*.5)return t.id
+      if(abs(t.x-a)>t.w*.5 || abs(t.y-b)>t.h*.5)continue
+      const s=rt.state
+      if(t.id==='picture' && rules.layered(s)){
+        const col=floor((a-l.x0)/l.brick),row=floor((b-l.y0)/l.brick)
+        const cell=row*s.w+col
+        if(col>=0 && col<s.w && rules.plan(s.index).depth[cell]>s.wave){
+          return s.board[cell]==='w'?'iceWhite':'iceBrick'
+        }
+      }
+      return t.id
     }
     return ''
   }
