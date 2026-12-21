@@ -5430,9 +5430,9 @@ if(typeof module!=='undefined')module.exports=ParcelPanorama
 // The long-picture challenge runs on its own save slot, including its undo stack.
 function createMural(platform,p,art,levels,profile,button){
   const game=typeof module!=='undefined'?require('./panorama.js'):ParcelPanorama
-  const {rect,line,dot,label,local,poly,fade}=p
+  const {rect,line,dot,label,local,fade}=p
   const {colors,squareAnimal}=art
-  const {min,max,round,floor,ceil,abs}=Math
+  const {min,max,floor,ceil}=Math
   const key='paw-mural-v1', ink='#193f4b', paper='#fffdf6', mint='#087659'
   let s=null,mode='',tip='',until=0,history=[],time=0,acc=0,offset=0,view=null
   let aim=-1,guided=-1,boost=1,lit=[],latest=0,cache=null,lastIndex=-1,dirty=false
@@ -5455,7 +5455,7 @@ function createMural(platform,p,art,levels,profile,button){
   function tell(message,seconds=2){tip=message;until=time+seconds}
   function clear(){
     mode='';tip='';until=0;aim=-1;guided=-1;lit=[];acc=0
-    forecast=null;offset=edges().bottom+1
+    forecast=null;offset=remainingRows()
   }
   function start(index){
     s=game.build(levels,index)
@@ -5490,6 +5490,17 @@ function createMural(platform,p,art,levels,profile,button){
       if(saved.active)open()
     }
   }catch(e){s=null;active=false}
+  // Anchor to the lowest incomplete row. A hole or an empty row higher up
+  // must never pull the picture away from a brick left at the bottom.
+  function remainingRows(){
+    const full=2**s.w-1
+    let rows=s.h
+    while(rows && s.cleared[rows-1]===full)rows--
+    return rows
+  }
+  function moving(){
+    return s.slots.some(o=>o && game.lowest(s,o.color)>=0)
+  }
   function step(dt){
     time+=dt
     if(mode)return
@@ -5500,14 +5511,14 @@ function createMural(platform,p,art,levels,profile,button){
       acc--
       const event=game.step(s)
       if(!event){acc=0;break}
-      lit.push({...event,t:time})
+      if(profile.motion)lit.push({...event,t:time,offset})
       latest=time
       dirty=true
       if(!s.left){finish();return}
     }
     lit=lit.filter(v=>time-v.t<.27)
-    const target=edges().bottom+1
-    offset=profile.motion?max(target,offset-(offset-target)*min(1,dt*12)):target
+    // Advance once per cascade, in whole rows. No zoom or camera tween.
+    if(dirty && !moving())offset=remainingRows()
     if(game.stuck(s)){mode='blocked';sound('oops');store()}
     if(dirty && (time-lastSave>.65 || time-latest>.08))store()
   }
@@ -5565,9 +5576,9 @@ function createMural(platform,p,art,levels,profile,button){
     const waiting=game.lowest(s,q[0].color)<0 && !link
     game.dispatch(s,i)
     aim=-1;guided=-1;tip='';until=0
-    if(waiting)tell('同色砖还没露出，缺口打开后会自动搬')
+    if(link)tell('连锁一起出发，占两个空位',1.2)
+    else if(waiting)tell('同色砖还没露出，缺口打开后会自动搬')
     else if(s.reveals>reveals)tell('问号揭开了，是'+colors[q[0].color][4]+'！',1.25)
-    else if(link)tell('两块一起出发，各占一个位置',1.2)
     sound('hop')
     store()
   }
@@ -5594,12 +5605,74 @@ function createMural(platform,p,art,levels,profile,button){
       label(caption,0,1,font,color)
     })
   }
-  function chain(x,y,scale){
-    local(x,y,scale,0,()=>{
-      rect(-6,-14,12,18,6,'#ffc23a','#703516',2)
-      rect(-6,-4,12,18,6,'#ffce53','#703516',2)
-      line([0,-6,0,6],'#65391c',3)
+  // One outer frame for the whole pair, even when the hint is on it.
+  function pairFrame(x,top,bottom,front,selected){
+    const w=front?68:60,h=bottom-top
+    if(selected)rect(x-w/2-3,top-3,w+6,h+6,16,'#bff6da',mint,3)
+    rect(x-w/2,top,w,h,13,'#ffb327','#88420e',2.3)
+    rect(x-w/2+4,top+4,w-8,h-8,9,'#fff0b2','#ffe568',1.5)
+  }
+  function clasp(x,y,scale){
+    local(x,y,scale,-.66,()=>{
+      for(const dy of [-6,6]){
+        rect(-5,dy-7,10,14,5,null,'#713608',5.5)
+        rect(-5,dy-7,10,14,5,null,'#fff1a3',2.6)
+      }
+      line([0,-4,0,4],'#713608',4)
+      line([0,-4,0,4],'#fff1a3',1.8)
     })
+  }
+  function drawAnimal(o,x,z){
+    local(x,0,z,0,()=>{
+      if(o.hidden){
+        rect(-26,-26,52,54,9,'#586483','#2c3551',3)
+        label('?',0,3,36,'#fff8dc')
+      }else squareAnimal(o.color,o.n,true)
+    })
+  }
+  function drawQueue(front,bestLane){
+    const rows=[front,front+72,front+127,front+182]
+    for(let i=0;i<5;i++){
+      const x=(i-2)*78,q=s.queues[i]
+      const selected=bestLane===i
+      const paired=q[0] && q[0].link
+      for(let j=0;j<4;j++){
+        const o=q[j]
+        if(!o)break
+        const y=rows[j]
+        if(o.link)pairFrame(x,y-(j?26:36),rows[min(3,j+1)]+24,!j||j===3,!j&&selected)
+        else if(!j && selected)rect(x-33,y-34,66,66,13,'#bff6da',mint,3.6)
+      }
+      for(let j=3;j>=0;j--){
+        const o=q[j]
+        if(!o)continue
+        const y=rows[j]
+        const lastPair=o.link && j===3
+        button('tile'+i+'-'+j,x,y,j?57:65,j?47:59,()=>{
+          if(lastPair){
+            // Show both members when the pair straddles the preview limit.
+            drawAnimal(o,-16,.49)
+            drawAnimal(q[j+1],16,.49)
+          }else drawAnimal(o,0,j?.68:.91)
+        })
+        if(o.link && j){
+          const cx=lastPair?x:x-24,cy=lastPair?y-19:y+27
+          dot(cx,cy,10.5,'#ffb327','#88420e',1.8)
+          clasp(cx,cy,.72)
+        }
+      }
+      if(paired){
+        // Both animals and the label share the same tap and hold target.
+        rect(x-31,front+26,62,20,7,'#ffbf32','#88420e',1.8)
+        clasp(x-17,front+36,.69)
+        label('连锁',x+8,front+37,15,'#592906')
+        button('tile'+i+'-0',x,front+30,67,128,()=>{})
+      }
+      if(selected){
+        dot(x-28,front-27,10,mint,paper,1.8)
+        line([x-32,front-27,x-29,front-24,x-24,front-30],paper,2.4)
+      }
+    }
   }
   function pixels(){
     if(cache && lastIndex===s.index)return
@@ -5615,15 +5688,6 @@ function createMural(platform,p,art,levels,profile,button){
       pen.fillStyle=hi;pen.fillRect(x+2,y+1,14,1.8)
     })
     lastIndex=s.index
-  }
-  function edges(){
-    const rim=game.exposed(s)
-    let bottom=-1,top=s.h
-    for(const cells of Object.values(rim)){
-      bottom=max(bottom,floor(cells[0]/s.w))
-      top=min(top,floor(cells[cells.length-1]/s.w))
-    }
-    return {top,bottom}
   }
   function canInspect(id){
     return !mode && /^tile[0-4]-0$/.test(id)
@@ -5643,8 +5707,9 @@ function createMural(platform,p,art,levels,profile,button){
   function explanation(lane,plan){
     const o=s.queues[lane][0]
     if(!plan)return o.link?'连锁需要两个空位':'等一个空位再派车'
+    if(o.link)return plan.load?'连锁占 2 格，能搬 '+plan.load+' / '+plan.need+' 块':'连锁占 2 格，两只都要等待'
     if(!plan.load)return '同色砖还没露出，派出后会占位等待'
-    const name=o.link?'连锁':colors[o.color][4]
+    const name=colors[o.color][4]
     return name+'能搬 '+plan.load+' / '+plan.need+' 块'+
       (plan.load===plan.need?'，刚好装满':'，剩下的要等缺口打开')
   }
@@ -5667,8 +5732,8 @@ function createMural(platform,p,art,levels,profile,button){
     pixels()
     const height=bottom-top
     const cells=plan?plan.cells:[]
-    const highest=cells.reduce((y,i)=>min(y,floor(i/s.w)),edges().top)
-    const d=min(382/s.w,height/max(23,offset-highest+1))
+    // The same viewport always has the same tile pitch, including previews.
+    const d=min(382/s.w,height/22)
     const width=d*s.w,x0=-width/2
     const base=bottom-offset*d
     const c=p.ctx
@@ -5716,32 +5781,40 @@ function createMural(platform,p,art,levels,profile,button){
     rect(width/2+11,top,5,height,3,'#49888c42')
     rect(width/2+10,bottom-max(9,height*travel),7,max(9,height*travel),4,mint)
     button('picture',0,(bottom+top)/2,width,height,()=>{})
-    view={base,d,x0,bottom}
+    // Clipping only affects drawing. The whole connected route still counts.
+    const above=cells.filter(i=>base+floor(i/s.w)*d<top-.001).length
+    if(above)label('↑  画面上方还有 '+above+' 块可搬',0,bottom+21,16,mint)
+    view={d,x0,bottom}
   }
   function draw(l,hit,inspection){
     const {H}=l
-    const dock=H-359,front=H-249
+    const dock=H-405,front=H-291
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#e6f5ed')
     rect(l.left-1,dock+36,l.right*2+2,l.bottom-dock+4,0,'#fff8e9')
     pill('exit','‹ 主线',-174,38,78,42)
     pill('map','长图 '+(s.index+1)+' / 12',0,36,158,40,'#164955',paper,20)
     pill('help','玩法',174,38,78,42)
     label(game.routes[s.index][0]+'   ·   '+(s.total-s.left)+' / '+s.total+' 块',0,76,16,ink)
-    const busy=s.slots.some(o=>o && game.lowest(s,o.color)>=0)
+    const busy=moving()
     if(!mode && !busy && !inspection && aim<0 && guided<0 && s.moves<3)guided=game.hint(s)
     const bestLane=inspection?inspection.lane:mode||busy?-1:aim>=0?aim:guided
     const plan=inspection?inspection.plan:suggestion(bestLane)
-    drawBoard(99,dock-43,plan,!!inspection)
+    drawBoard(98,dock-64,plan,!!inspection)
+    let reserved=bestLane>=0 && game.count(s,bestLane)===2 && plan?2:0
     for(let j=0;j<5;j++){
       const x=(j-2)*74,o=s.slots[j]
-      rect(x-33,dock-28,66,56,10,o?'#fff4ce':'#f7fffb','#648b87',2.1)
+      const marked=!o && reserved>0
+      if(marked)reserved--
+      const gold=marked || (o && (o.link||o.tail))
+      rect(x-33,dock-28,66,56,10,gold?'#ffefb2':o?'#fff4ce':'#f7fffb',gold?'#cb7215':'#648b87',gold?3:2.1)
       if(o)local(x,dock,.78,0,()=>squareAnimal(o.color,o.n,true))
+      else if(marked)clasp(x,dock,1.05)
       else label('空位',x,dock+1,16,'#60807c')
     }
     if(profile.motion)for(const v of lit.slice(-7)){
       const t=min(1,(time-v.t)/.27)
       const x=view.x0+(v.cell%s.w+.5)*view.d
-      const y=max(100,min(view.bottom,view.base+(floor(v.cell/s.w)+.5)*view.d))
+      const y=max(100,min(view.bottom,view.bottom+(floor(v.cell/s.w)+.5-v.offset)*view.d))
       fade(1-t*.75,()=>rect(x*(1-t)+(v.slot-2)*74*t-5,y*(1-t)+dock*t-5-18*Math.sin(t*3.14),10,10,2,colors[v.color][1],paper,1.5))
     }
     const text=inspection?explanation(bestLane,plan):until>time?tip:mode==='top'?'点后排方块置顶，再点「置顶」取消':
@@ -5749,31 +5822,10 @@ function createMural(platform,p,art,levels,profile,button){
       aim>=0?explanation(aim,plan):
       !s.moves?'点绿框里的动物，从底部搬走白框里的砖':
       s.moves===1?'缺口能拐弯，连在一起的同色砖也能搬':
-      s.moves===2?'金链连着的两块一起出发，占两个空位':
+      s.moves===2?'金框里的两只一起出发，占两个空位':
       game.available(s)<2?'空位不多了，先选缺口旁的颜色':'按住前排动物，预览能搬走的砖'
     label(text,0,dock+57,17,!inspection&&until>time?'#a04c19':mint)
-    for(let i=0;i<5;i++){
-      const x=(i-2)*76,q=s.queues[i]
-      for(let j=3;j>=0;j--){
-        const o=q[j]
-        if(!o)continue
-        const y=front+(j?55+(j-1)*44:0)
-        const z=j?.65:.89
-        const highlighted=!j&&bestLane===i
-        if(highlighted)rect(x-32,y-32,64,63,12,'#bff6da',mint,3.6)
-        button('tile'+i+'-'+j,x,y,j?56:67,j?39:54,()=>{
-          local(0,0,z,0,()=>{
-            if(o.hidden){
-              rect(-26,-26,52,54,9,'#586483','#2c3551',3)
-              label('?',0,3,36,'#fff8dc')
-            }else squareAnimal(o.color,o.n,!!j)
-          })
-        })
-        if(o.link)chain(x-(j?21:26),y+(j===3?11:j?22:27),j?.71:.86)
-        if(o.tail && j===0)chain(x-25,y,.74)
-        if(highlighted){dot(x-27,y-25,9,mint,paper,1.8);line([x-31,y-25,x-28,y-22,x-23,y-28],paper,2.2)}
-      }
-    }
+    drawQueue(front,bestLane)
     const row=H-46
     if(inspection){
       label('松开结束预览，轻点派出',0,row,18,mint)
@@ -5791,7 +5843,7 @@ function createMural(platform,p,art,levels,profile,button){
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#153847a6')
     const cy=l.H/2
     const names={map:'长图挑战',help:'从底部出发，能拐弯',overview:game.routes[s.index][0],blocked:'车位堵住了',won:'整幅搬完啦！',reset:'重玩这幅长图？',switch:'切换长图？'}
-    const h=mode==='overview'?700:mode==='map'?560:mode==='help'?478:328
+    const h=mode==='overview'?700:mode==='map'?560:mode==='help'?550:328
     const y=cy-h/2
     rect(-192,y,384,h,25,'#fff9e9',ink,3)
     label(names[mode],0,y+40,26,ink)
@@ -5813,12 +5865,12 @@ function createMural(platform,p,art,levels,profile,button){
     }else if(mode==='overview'){
       const d=min(310/s.w,502/s.h),w=d*s.w
       p.ctx.drawImage(cache,-w/2,y+73,w,s.h*d)
-      const yy=y+73+d*(edges().bottom+1)
+      const yy=y+73+d*remainingRows()
       line([-w/2-9,yy,w/2+9,yy],'#fff',5)
       line([-w/2-9,yy,w/2+9,yy],mint,2.5)
       note('共 '+s.h+' 行，绿线是当前进度',605,16)
     }else if(mode==='help'){
-      const info=[['从底部打开缺口','沿上下左右相连的同色砖拐弯，斜角不通。'],['按住预览，轻点派出','数字是还要搬的块数，白框标出能搬的砖。'],['没装满会等在车位','同色砖从缺口露出，就会自动接着搬。'],['金链和问号','金链一起出发占两格，问号到前排揭开。']]
+      const info=[['从底部打开缺口','沿上下左右相连的同色砖拐弯，斜角不通。'],['按住预览，轻点派出','数字是还要搬的块数，白框标出能搬的砖。'],['没装满会等在车位','同色砖从缺口露出，就会自动接着搬。'],['金链和问号','金框里的两只占两格，问号到前排揭开。'],['底排清空后，整幅图再推进','沿缺口连到画面上方的砖也能搬。']]
       info.forEach(([a,b],j)=>{
         label(a,-155,y+95+j*76,20,mint,null,null,900,'left')
         label(b,-155,y+124+j*76,16,ink,null,null,700,'left')
