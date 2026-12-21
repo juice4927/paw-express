@@ -5158,8 +5158,7 @@ if(typeof module!=='undefined')module.exports=parcelAudio
 <script>
 'use strict'
 
-// Long pictures are stored as a single bitmap. Each column has exactly one
-// open end, so neither a hole in its neighbour nor a side edge exposes a tile.
+// The original picture stays intact for the overview, undo and save data.
 const ParcelPanorama=(()=>{
   const routes=[
     ['橘猫出游',0,8,13],
@@ -5203,56 +5202,98 @@ const ParcelPanorama=(()=>{
     }
     return {w,h:board.length/w,board}
   }
-  function exposed(s){
-    const colors={}
-    for(let x=0;x<s.w;x++){
-      const y=s.floor[x]
-      if(y<0)continue
-      const cell=y*s.w+x,c=s.board[cell]
-      if(!colors[c])colors[c]=[]
-      colors[c].push(cell)
+  // Each row has at most 31 cells. Cleared bits always form passages back
+  // to the bottom, since each move extends an existing passage by one cell.
+  function restore(s){
+    if(!s.cleared){
+      s.cleared=Array(s.h).fill(0)
+      s.floor.forEach((bottom,x)=>{
+        for(let y=bottom+1;y<s.h;y++)s.cleared[y]|=1<<x
+      })
+      delete s.floor
     }
+    return s
+  }
+  function empty(s,i){return !!(s.cleared[Math.floor(i/s.w)] & (1<<(i%s.w)))}
+
+  // The outer sides and the top are walls. Only the bottom is open at the
+  // start. A diagonal contact with a passage cannot expose a brick.
+  const rims=new WeakMap()
+  function exposed(s){
+    const cached=rims.get(s)
+    if(cached && cached.left===s.left)return cached.colors
+    const {w,h,board,cleared}=s
+    const full=2**w-1,colors={}
+    for(let y=h-1;y>=0;y--){
+      const row=cleared[y]
+      if(row===full)continue
+      const below=y===h-1?full:cleared[y+1]
+      let open=(below | cleared[y-1] | (row<<1) | (row>>>1)) & full & ~row
+      while(open){
+        const x=31-Math.clz32(open & -open)
+        const cell=y*w+x,c=board[cell]
+        if(!colors[c])colors[c]=[]
+        colors[c].push(cell)
+        open&=open-1
+      }
+    }
+    rims.set(s,{left:s.left,colors})
     return colors
   }
   function lowest(s,color){
-    let cell=-1,row=-1
-    for(let x=0;x<s.w;x++){
-      const y=s.floor[x],i=y*s.w+x
-      if(y>row && s.board[i]===color){cell=i;row=y}
-    }
-    return cell
+    const visible=exposed(s)[color]
+    return visible?visible[0]:-1
   }
-  function take(s,color){
-    const i=lowest(s,color)
-    if(i>=0){s.floor[i%s.w]--;s.left--}
-    return i
+  // Start at the lowest reachable entrance. Finish a connected patch in
+  // waves before crossing the open space to another entrance of that colour.
+  function route(s,color,limit){
+    const starts=exposed(s)[color]
+    if(!starts)return []
+    const {board,w}=s,path=[],seen=new Set()
+    function add(i){
+      if(path.length<limit && board[i]===color && !empty(s,i) && !seen.has(i)){
+        seen.add(i)
+        path.push(i)
+      }
+    }
+    for(const cell of starts){
+      let head=path.length
+      add(cell)
+      while(head<path.length && path.length<limit){
+        const i=path[head++],x=i%w
+        if(x>0)add(i-1)
+        if(x<w-1)add(i+1)
+        add(i-w)
+        add(i+w)
+      }
+      if(path.length===limit)break
+    }
+    return path
+  }
+  function take(s,i){
+    s.cleared[Math.floor(i/s.w)]|=1<<(i%s.w)
+    s.left--
   }
   function build(levels,index){
     const {w,h,board}=picture(levels,index)
     const total=board.length
-    const floor=Array(w).fill(h-1)
-    const work={w,h,board,left:total,floor:floor.slice()}
+    const cleared=Array(h).fill(0)
+    const work={w,h,board,left:total,cleared:cleared.slice()}
     const queues=Array.from({length:5},()=>[])
     const orders=[]
-    // Derive the quantities by actually clearing the picture. The serial
-    // order therefore gives a complete playable route, including linked pairs.
+    // Derive the quantities with the very same paths the animals will take.
     while(work.left){
-      const rim=exposed(work)
+      const rim=exposed(work),id=orders.length
+      const limit=24+(id*7+index*5)%12
       const choices=Object.keys(rim).map(color=>{
-        let depth=0,y=-1
-        for(const i of rim[color]){
-          y=Math.max(y,Math.floor(i/w))
-          for(let p=i;p>=0 && board[p]===color;p-=w)depth++
-        }
-        return {color,rank:Math.min(depth,34)+y*1.45}
+        const path=route(work,color,limit)
+        const y=Math.floor(path[0]/w)
+        return {color,path,rank:path.length+y*1.45}
       })
       choices.sort((a,b)=>b.rank-a.rank)
-      const id=orders.length
-      const color=choices[0].color
-      const limit=24+(id*7+index*5)%12
-      let n=0
-      while(n<limit && take(work,color)>=0)n++
-      orders.push({id,color,n})
+      const {color,path}=choices[0]
+      for(const cell of path)take(work,cell)
+      orders.push({id,color,n:path.length})
     }
     let group=0
     for(let j=0;j<orders.length;){
@@ -5272,15 +5313,17 @@ const ParcelPanorama=(()=>{
       }else q.push(a)
       group++
     }
-    return {index,w,h,board,total,left:total,floor,queues,slots:Array(5).fill(null),moves:0,turn:0,links:0,reveals:0}
+    return {index,w,h,board,total,left:total,cleared,queues,slots:Array(5).fill(null),moves:0,turn:0,links:0,reveals:0}
   }
   function available(s){return s.slots.filter(o=>!o).length}
   function count(s,lane){const a=s.queues[lane][0];return !a?0:a.link?2:1}
   function reveal(q){
     if(!q.length)return false
     const hidden=q[0].hidden
-    q[0].hidden=false
-    if(q[0].link)q[1].hidden=false
+    if(hidden){
+      q[0]={...q[0],hidden:false}
+      if(q[0].link)q[1]={...q[1],hidden:false}
+    }
     return hidden
   }
   function dispatch(s,lane){
@@ -5302,23 +5345,63 @@ const ParcelPanorama=(()=>{
       if(o && (k<0||o.ticket<s.slots[k].ticket) && lowest(s,o.color)>=0)k=i
     }
     if(k<0)return null
-    const o=s.slots[k],color=o.color,cell=take(s,color)
+    const o=s.slots[k],color=o.color
+    if(!o.path)o.path=route(s,color,o.n)
+    const cell=o.path.shift()
+    take(s,cell)
+    if(!o.path.length)delete o.path
     if(!--o.n)s.slots[k]=null
     return {cell,color,slot:k}
+  }
+  // Simulate a tap in isolation, including chained animals and older
+  // passengers that will resume when a passage opens.
+  function simulate(s,lane,cells){
+    const copy={...s,cleared:s.cleared.slice(),queues:s.queues.slice(),
+      slots:s.slots.map(o=>o&&{...o,path:o.path&&o.path.slice()})}
+    copy.queues[lane]=s.queues[lane].slice()
+    if(!dispatch(copy,lane))return null
+    for(let event=step(copy);event;event=step(copy))if(cells)cells.push(event.cell)
+    return copy
+  }
+  function preview(s,lane){
+    const cells=[],copy=simulate(s,lane,cells)
+    if(!copy)return null
+    const need=s.queues[lane].slice(0,count(s,lane)).reduce((v,o)=>v+o.n,0)
+    const remaining=copy.slots.reduce((v,o)=>v+(o&&o.ticket>=s.turn?o.n:0),0)
+    return {cells,need,load:need-remaining}
   }
   function stuck(s){
     if(!s.left||s.slots.some(o=>o && lowest(s,o.color)>=0))return false
     return s.queues.every((q,i)=>!q.length||count(s,i)>available(s))
   }
+  function lanes(s){
+    const free=available(s)
+    return s.queues.map((q,i)=>i)
+      .filter(i=>s.queues[i].length && count(s,i)<=free)
+      .sort((i,j)=>s.queues[i][0].id-s.queues[j][0].id)
+  }
   function hint(s){
-    let best=-1,rank=-Infinity
-    s.queues.forEach((q,i)=>{
-      const a=q[0]
-      if(!a || count(s,i)>available(s))return
-      const score=(lowest(s,a.color)>=0?1000:0)-a.id
-      if(score>rank){rank=score;best=i}
-    })
-    return best
+    const options=lanes(s)
+    if(!options.length)return -1
+    // The generated solution is fast to follow when its next group fits.
+    const first=simulate(s,options[0])
+    if(!first.slots.some(o=>o && o.ticket>=s.turn))return options[0]
+    // A legacy save or a different dispatch order can leave the planned
+    // group waiting. Look ahead for traps, keeping space for linked pairs.
+    let budget=500
+    function canContinue(state,depth){
+      if(!state.left)return true
+      if(stuck(state))return false
+      if(!depth || --budget<0)return true
+      const next=lanes(state).map(i=>simulate(state,i))
+      next.sort((a,b)=>available(b)-available(a))
+      return next.some(a=>canContinue(a,depth-1))
+    }
+    const trials=options.map((i,j)=>({i,after:j?simulate(s,i):first}))
+    trials.sort((a,b)=>available(b.after)-available(a.after) ||
+      a.after.left-b.after.left)
+    const safe=trials.find(t=>canContinue(t.after,10))
+    return (safe||trials.find(t=>!stuck(t.after))||trials[0]).i
   }
   function groupStart(q,j){return q[j]&&q[j].tail?j-1:j}
   function promote(s,i,j){
@@ -5336,7 +5419,7 @@ const ParcelPanorama=(()=>{
     groups.forEach((g,k)=>s.queues[k%5].push(...g))
     for(const q of s.queues)if(reveal(q))s.reveals++
   }
-  return {routes,build,lowest,exposed,step,dispatch,hint,stuck,available,count,sort,promote}
+  return {routes,build,restore,empty,lowest,exposed,preview,step,dispatch,hint,stuck,available,count,sort,promote}
 })()
 if(typeof module!=='undefined')module.exports=ParcelPanorama
 
@@ -5352,8 +5435,8 @@ function createMural(platform,p,art,levels,profile,button){
   const {min,max,round,floor,ceil,abs}=Math
   const key='paw-mural-v1', ink='#193f4b', paper='#fffdf6', mint='#087659'
   let s=null,mode='',tip='',until=0,history=[],time=0,acc=0,offset=0,view=null
-  let aim=-1,boost=1,lit=[],latest=0,cache=null,lastIndex=-1,dirty=false
-  let finished=[],best={},active=false,lastSave=0
+  let aim=-1,guided=-1,boost=1,lit=[],latest=0,cache=null,lastIndex=-1,dirty=false
+  let finished=[],best={},active=false,lastSave=0,forecast=null
   function store(){
     try{
       platform.save(key,JSON.stringify({active,s,finished,history,boost,best}))
@@ -5371,8 +5454,8 @@ function createMural(platform,p,art,levels,profile,button){
   }
   function tell(message,seconds=2){tip=message;until=time+seconds}
   function clear(){
-    mode='';tip='';until=0;aim=-1;lit=[];acc=0
-    offset=max(...s.floor)+1
+    mode='';tip='';until=0;aim=-1;guided=-1;lit=[];acc=0
+    forecast=null;offset=edges().bottom+1
   }
   function start(index){
     s=game.build(levels,index)
@@ -5402,7 +5485,7 @@ function createMural(platform,p,art,levels,profile,button){
   try{
     const saved=JSON.parse(platform.read(key)||'null')
     if(saved && saved.s && game.routes[saved.s.index] && saved.s.queues.length===5){
-      s=saved.s;history=saved.history||[];finished=saved.finished||[]
+      s=game.restore(saved.s);history=(saved.history||[]).map(game.restore);finished=saved.finished||[]
       best=saved.best||{};boost=saved.boost===2?2:1
       if(saved.active)open()
     }
@@ -5423,7 +5506,7 @@ function createMural(platform,p,art,levels,profile,button){
       if(!s.left){finish();return}
     }
     lit=lit.filter(v=>time-v.t<.27)
-    const target=max(...s.floor)+1
+    const target=edges().bottom+1
     offset=profile.motion?max(target,offset-(offset-target)*min(1,dt*12)):target
     if(game.stuck(s)){mode='blocked';sound('oops');store()}
     if(dirty && (time-lastSave>.65 || time-latest>.08))store()
@@ -5456,7 +5539,7 @@ function createMural(platform,p,art,levels,profile,button){
     }
     if(id==='hint'){
       aim=game.hint(s)
-      tell(aim<0?'先等一格空出来':game.lowest(s,s.queues[aim][0].color)<0?'先点绿框，让后排上来':'点绿框里的方块，搬底边同色砖')
+      tell(aim<0?'先等一格空出来':explanation(aim,suggestion(aim)))
       return
     }
     if(id==='picture'){mode='overview';return}
@@ -5479,9 +5562,11 @@ function createMural(platform,p,art,levels,profile,button){
     if(game.count(s,i)>game.available(s)){tell(q[0].link?'连锁砖要两个空位':'等一个空位再派车');return}
     remember()
     const reveals=s.reveals,link=q[0].link
+    const waiting=game.lowest(s,q[0].color)<0 && !link
     game.dispatch(s,i)
-    aim=-1;tip='';until=0
-    if(s.reveals>reveals)tell('问号揭开了，是'+colors[q[0].color][4]+'！',1.25)
+    aim=-1;guided=-1;tip='';until=0
+    if(waiting)tell('同色砖还没露出，缺口打开后会自动搬')
+    else if(s.reveals>reveals)tell('问号揭开了，是'+colors[q[0].color][4]+'！',1.25)
     else if(link)tell('两块一起出发，各占一个位置',1.2)
     sound('hop')
     store()
@@ -5531,13 +5616,59 @@ function createMural(platform,p,art,levels,profile,button){
     })
     lastIndex=s.index
   }
-  function drawBoard(l,top,bottom){
+  function edges(){
+    const rim=game.exposed(s)
+    let bottom=-1,top=s.h
+    for(const cells of Object.values(rim)){
+      bottom=max(bottom,floor(cells[0]/s.w))
+      top=min(top,floor(cells[cells.length-1]/s.w))
+    }
+    return {top,bottom}
+  }
+  function canInspect(id){
+    return !mode && /^tile[0-4]-0$/.test(id)
+  }
+  function inspect(id){
+    const lane=+id[4],plan=game.preview(s,lane)
+    return {lane,plan}
+  }
+  function suggestion(lane){
+    if(lane<0 || !s.queues[lane].length)return null
+    if(!forecast || forecast.s!==s || forecast.left!==s.left ||
+       forecast.moves!==s.moves || forecast.head!==s.queues[lane][0]){
+      forecast={s,left:s.left,moves:s.moves,head:s.queues[lane][0],plan:game.preview(s,lane)}
+    }
+    return forecast.plan
+  }
+  function explanation(lane,plan){
+    const o=s.queues[lane][0]
+    if(!plan)return o.link?'连锁需要两个空位':'等一个空位再派车'
+    if(!plan.load)return '同色砖还没露出，派出后会占位等待'
+    const name=o.link?'连锁':colors[o.color][4]
+    return name+'能搬 '+plan.load+' / '+plan.need+' 块'+
+      (plan.load===plan.need?'，刚好装满':'，剩下的要等缺口打开')
+  }
+  // Outline the actual connected shapes once, without drawing a box around
+  // every single cell. A long press also includes passengers that can resume.
+  function outline(cells,d,x0,base){
+    const c=p.ctx,chosen=new Set(cells)
+    c.beginPath()
+    for(const i of cells){
+      const col=i%s.w,x=x0+col*d,y=base+floor(i/s.w)*d
+      if(!chosen.has(i-s.w)){c.moveTo(x,y);c.lineTo(x+d,y)}
+      if(!chosen.has(i+s.w)){c.moveTo(x,y+d);c.lineTo(x+d,y+d)}
+      if(!col || !chosen.has(i-1)){c.moveTo(x,y);c.lineTo(x,y+d)}
+      if(col===s.w-1 || !chosen.has(i+1)){c.moveTo(x+d,y);c.lineTo(x+d,y+d)}
+    }
+    c.lineWidth=4.6;c.strokeStyle='#074138';c.stroke()
+    c.lineWidth=2.4;c.strokeStyle='#ffffff';c.stroke()
+  }
+  function drawBoard(top,bottom,plan,holding){
     pixels()
     const height=bottom-top
-    // If a column clears much faster than its neighbours, keep its active
-    // bottom brick visible, too. Empty columns no longer affect the zoom.
-    const span=offset-min(...s.floor.filter(y=>y>=0))
-    const d=min(382/s.w,height/max(23,span+1))
+    const cells=plan?plan.cells:[]
+    const highest=cells.reduce((y,i)=>min(y,floor(i/s.w)),edges().top)
+    const d=min(382/s.w,height/max(23,offset-highest+1))
     const width=d*s.w,x0=-width/2
     const base=bottom-offset*d
     const c=p.ctx
@@ -5546,13 +5677,39 @@ function createMural(platform,p,art,levels,profile,button){
     c.save()
     c.beginPath();c.rect(x0,top,width,height);c.clip()
     c.drawImage(cache,x0,base,width,s.h*d)
-    for(let x=0;x<s.w;x++){
-      const y=base+(s.floor[x]+1)*d,xx=x0+x*d
-      if(y<bottom)rect(xx-.1,y,d+.2,bottom-y+.5,0,'#d2e5df')
-      if(s.floor[x]>=0){
-        rect(xx,y-d,d,d,1,'#fff9b02c')
-        line([xx+1,y-1,xx+d-1,y-1],'#fffbd2',2.1)
+    // Passages can turn under overhangs. Mask only removed runs on visible rows.
+    c.fillStyle='#d2e5df'
+    for(let y=max(0,floor((top-base)/d));y<ceil(offset);y++){
+      const bits=s.cleared[y]
+      if(!bits)continue
+      for(let x=0;x<s.w;){
+        if(!(bits & (1<<x))){x++;continue}
+        const from=x++
+        while(x<s.w && (bits & (1<<x)))x++
+        c.fillRect(x0+from*d-.24,base+y*d-.24,(x-from)*d+.48,d+.48)
       }
+    }
+    if(!cells.length && !holding){
+      // Trace only sides touching the bottom entrance or an open passage.
+      c.beginPath()
+      for(const row of Object.values(game.exposed(s)))for(const i of row){
+        const col=i%s.w,x=x0+col*d,y=base+floor(i/s.w)*d
+        if(i>=s.total-s.w || game.empty(s,i+s.w)){c.moveTo(x,y+d-1);c.lineTo(x+d,y+d-1)}
+        if(game.empty(s,i-s.w)){c.moveTo(x,y+1);c.lineTo(x+d,y+1)}
+        if(col && game.empty(s,i-1)){c.moveTo(x+1,y);c.lineTo(x+1,y+d)}
+        if(col<s.w-1 && game.empty(s,i+1)){c.moveTo(x+d-1,y);c.lineTo(x+d-1,y+d)}
+      }
+      c.lineWidth=1.8;c.strokeStyle='#fffef0';c.stroke()
+    }
+    if(cells.length){
+      if(holding){
+        c.beginPath()
+        c.rect(x0,top,width,height)
+        for(const i of cells)c.rect(x0+(i%s.w)*d,base+floor(i/s.w)*d,d,d)
+        c.fillStyle='#122e446b'
+        c.fill('evenodd')
+      }
+      outline(cells,d,x0,base)
     }
     c.restore()
     const travel=(s.total-s.left)/s.total
@@ -5561,7 +5718,7 @@ function createMural(platform,p,art,levels,profile,button){
     button('picture',0,(bottom+top)/2,width,height,()=>{})
     view={base,d,x0,bottom}
   }
-  function draw(l,hit){
+  function draw(l,hit,inspection){
     const {H}=l
     const dock=H-359,front=H-249
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#e6f5ed')
@@ -5570,7 +5727,11 @@ function createMural(platform,p,art,levels,profile,button){
     pill('map','长图 '+(s.index+1)+' / 12',0,36,158,40,'#164955',paper,20)
     pill('help','玩法',174,38,78,42)
     label(game.routes[s.index][0]+'   ·   '+(s.total-s.left)+' / '+s.total+' 块',0,76,16,ink)
-    drawBoard(l,99,dock-43)
+    const busy=s.slots.some(o=>o && game.lowest(s,o.color)>=0)
+    if(!mode && !busy && !inspection && aim<0 && guided<0 && s.moves<3)guided=game.hint(s)
+    const bestLane=inspection?inspection.lane:mode||busy?-1:aim>=0?aim:guided
+    const plan=inspection?inspection.plan:suggestion(bestLane)
+    drawBoard(99,dock-43,plan,!!inspection)
     for(let j=0;j<5;j++){
       const x=(j-2)*74,o=s.slots[j]
       rect(x-33,dock-28,66,56,10,o?'#fff4ce':'#f7fffb','#648b87',2.1)
@@ -5583,13 +5744,14 @@ function createMural(platform,p,art,levels,profile,button){
       const y=max(100,min(view.bottom,view.base+(floor(v.cell/s.w)+.5)*view.d))
       fade(1-t*.75,()=>rect(x*(1-t)+(v.slot-2)*74*t-5,y*(1-t)+dock*t-5-18*Math.sin(t*3.14),10,10,2,colors[v.color][1],paper,1.5))
     }
-    const bestLane=aim>=0?aim:s.moves<3?game.hint(s):-1
-    const text=until>time?tip:mode==='top'?'点后排方块置顶，再点「置顶」取消':
-      !s.moves?'点绿框，先消每列最底下的同色砖':
-      s.moves===1?'问号砖排到最前面，就会露出颜色':
-      s.moves===2?'金链连着的两块会一起上车':
-      game.available(s)<2?'空位不多了，优先搬底边颜色':'从下往上搬，点长图可看全貌'
-    label(text,0,dock+57,17,until>time?'#a04c19':mint)
+    const text=inspection?explanation(bestLane,plan):until>time?tip:mode==='top'?'点后排方块置顶，再点「置顶」取消':
+      busy?'沿同色砖上下左右连搬，遇到别色就停':
+      aim>=0?explanation(aim,plan):
+      !s.moves?'点绿框里的动物，从底部搬走白框里的砖':
+      s.moves===1?'缺口能拐弯，连在一起的同色砖也能搬':
+      s.moves===2?'金链连着的两块一起出发，占两个空位':
+      game.available(s)<2?'空位不多了，先选缺口旁的颜色':'按住前排动物，预览能搬走的砖'
+    label(text,0,dock+57,17,!inspection&&until>time?'#a04c19':mint)
     for(let i=0;i<5;i++){
       const x=(i-2)*76,q=s.queues[i]
       for(let j=3;j>=0;j--){
@@ -5613,6 +5775,10 @@ function createMural(platform,p,art,levels,profile,button){
       }
     }
     const row=H-46
+    if(inspection){
+      label('松开结束预览，轻点派出',0,row,18,mint)
+      return
+    }
     pill('undo','撤回',-170,row,72,52,paper,history.length?ink:'#999')
     pill('speed',boost+'×',-92,row,68,52)
     pill('hint','提示',-9,row,84,52,'#ffd66e')
@@ -5624,7 +5790,7 @@ function createMural(platform,p,art,levels,profile,button){
     hit()
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#153847a6')
     const cy=l.H/2
-    const names={map:'长图挑战',help:'从下往上搬',overview:game.routes[s.index][0],blocked:'车位堵住了',won:'整幅搬完啦！',reset:'重玩这幅长图？',switch:'切换长图？'}
+    const names={map:'长图挑战',help:'从底部出发，能拐弯',overview:game.routes[s.index][0],blocked:'车位堵住了',won:'整幅搬完啦！',reset:'重玩这幅长图？',switch:'切换长图？'}
     const h=mode==='overview'?700:mode==='map'?560:mode==='help'?478:328
     const y=cy-h/2
     rect(-192,y,384,h,25,'#fff9e9',ink,3)
@@ -5647,12 +5813,12 @@ function createMural(platform,p,art,levels,profile,button){
     }else if(mode==='overview'){
       const d=min(310/s.w,502/s.h),w=d*s.w
       p.ctx.drawImage(cache,-w/2,y+73,w,s.h*d)
-      const yy=y+73+d*max(...s.floor)
+      const yy=y+73+d*(edges().bottom+1)
       line([-w/2-9,yy,w/2+9,yy],'#fff',5)
       line([-w/2-9,yy,w/2+9,yy],mint,2.5)
       note('共 '+s.h+' 行，绿线是当前进度',605,16)
     }else if(mode==='help'){
-      const info=[['只搬每列最底下的砖','搬掉一块，正上方的砖才露出来。'],['点前排的方块动物','数字是搬运量，没装满会占车位。'],['金链和问号','连锁砖占两格，问号到前排揭开。'],['置顶和排序','置顶可选后排，排序按搬运顺序整理。']]
+      const info=[['从底部打开缺口','沿上下左右相连的同色砖拐弯，斜角不通。'],['按住预览，轻点派出','数字是还要搬的块数，白框标出能搬的砖。'],['没装满会等在车位','同色砖从缺口露出，就会自动接着搬。'],['金链和问号','金链一起出发占两格，问号到前排揭开。']]
       info.forEach(([a,b],j)=>{
         label(a,-155,y+95+j*76,20,mint,null,null,900,'left')
         label(b,-155,y+124+j*76,16,ink,null,null,700,'left')
@@ -5667,7 +5833,7 @@ function createMural(platform,p,art,levels,profile,button){
       return
     }else if(mode==='blocked'){
       note('车上的动物都在等其他颜色。',99)
-      note('撤回后，选底边已有的颜色。',135)
+      note('撤回后，选缺口旁露出的颜色。',135)
       pill('undo','撤回一步',0,y+205,230,54,'#91e0b2')
       pill('reset','重玩本图',-78,y+272,132,46)
       pill('exit','回主线',78,y+272,132,46)
@@ -5678,7 +5844,7 @@ function createMural(platform,p,art,levels,profile,button){
     }
     pill('back','继续搬砖',0,y+h-48,200,48,'#95e5bd')
   }
-  return {open,press,keyboard,step,draw,pause,get active(){return active}}
+  return {open,press,keyboard,step,draw,pause,canInspect,inspect,get active(){return active}}
 }
 if(typeof module!=='undefined')module.exports=createMural
 
@@ -6427,7 +6593,9 @@ function startParcelGame(platform) {
     }
   }
   function startInspection(){
-    if(!heldAt || rt.mode || !rt.state.left || Date.now()-heldAt<longPress || inspection)return
+    if(!heldAt || Date.now()-heldAt<longPress || inspection)return
+    if(mural.active){inspection=mural.inspect(clicked);return}
+    if(rt.mode || !rt.state.left)return
     const lane=+clicked.slice(4)
     const result=rt.look(lane)
     const s=rt.state,o=s.queues[lane][0]
@@ -6764,7 +6932,7 @@ function startParcelGame(platform) {
     targets=[]
     if(mural.active){
       coords(ctx)
-      mural.draw(l,()=>{targets=[]})
+      mural.draw(l,()=>{targets=[]},inspection)
       return
     }
     scenery()
@@ -6811,7 +6979,7 @@ function startParcelGame(platform) {
   function press(x,y) {
     cancel()
     clicked=hit(x,y)
-    if(!rt.mode && clicked.startsWith('lane'))heldAt=Date.now()
+    if(mural.active?mural.canInspect(clicked):!rt.mode && clicked.startsWith('lane'))heldAt=Date.now()
     platform.unlockSound()
   }
   function release(x,y) {
@@ -6856,8 +7024,11 @@ function startParcelGame(platform) {
     const dt=last?clamp((ms-last)/1000,0,.09):.016
     if(!hidden && l && dt>=(rt.mode && rt.mode!=='won' ? .032 : .013)) {
       last=ms
-      if(mural.active)mural.step(dt)
-      else {startInspection();if(!inspection)rt.step(dt)}
+      startInspection()
+      if(!inspection){
+        if(mural.active)mural.step(dt)
+        else rt.step(dt)
+      }
       render()
     }
     platform.onFrame(loop)
