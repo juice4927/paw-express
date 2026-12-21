@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="爪爪快运">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="派小动物上车，把像素图里的彩砖运走。80 关森林之旅和每天三站的专列等你来玩。">
+<meta name="description" content="派小动物上车，把像素图里的彩砖运走。80 关森林之旅、12 幅长图挑战和每日专列。">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -24,7 +24,7 @@
 </head>
 <body>
 <div id="safe"></div>
-<canvas id="game" tabindex="0" aria-label="爪爪快运。点前排的方块小动物，搬走同色砖。前两关可搬任意位置，从第三关开始先搬外层。数字键一到四派遣，N 新章节，L 选关，A 明信片，T 每日专列，F 切换速度，按住前排预览，H 提示，Z 撤回，D 选择难度，有计划按钮时按 P 查看，有重排按钮时按 S 重排，Esc 打开设置。">请用支持 Canvas 的浏览器打开游戏。</canvas>
+<canvas id="game" tabindex="0" aria-label="爪爪快运。点前排的方块小动物，搬走同色砖。前两关可搬任意位置，从第三关开始先搬外层。数字键一到五派遣，C 长图挑战，N 新章节，L 选关，A 明信片，T 每日专列，F 切换速度，按住前排预览，H 提示，Z 撤回，D 选择难度，有计划按钮时按 P 查看，有重排按钮时按 S 重排，Esc 打开设置。">请用支持 Canvas 的浏览器打开游戏。</canvas>
 <script>
 'use strict'
 
@@ -2613,6 +2613,13 @@ if(typeof module!=='undefined')module.exports=ParcelRoutes
 </script>
 <script>
 'use strict'
+// Generated with tests/five.js
+const ParcelFive={"main":{"0-16":[13,6,29,30,22,14],"0-17":[22,14,7,31,23,15],"0-18":[7,35,27,17,8,36,18],"0-19":[40,29,19,9,41,30,31,20,42],"0-20":[14,6,31,23,15,7],"0-21":[34,25,16,7,8,26,17],"0-22":[16,7,37,27,17,8,18,28],"0-23":[43,31,20,9,44,32,21,10,33],"0-24":[40,30,19,9,41,31,20,10],"0-25":[23,16,7,32,8,24],"0-26":[5,27,13,14,6],"0-27":[18,8,37,26,27,9,28],"0-28":[16,7,8,33,25,34],"0-29":[35,26,27,18,7,8,9],"0-30":[30,21,22,15,7,23],"0-31":[45,33,22,10,46,34,23,11,35],"0-32":[14,6,31,23,15,7],"0-33":[7,36,28,18,8,37,9,19],"0-34":[17,8,38,28,18,19,9,29],"0-35":[17,7,34,35,26,8,9],"0-36":[39,29,20,9,40,30,41,10],"0-37":[36,26,17,7,8,37,27],"0-38":[21,8,42,43,33,9,10,11],"0-39":[32,21,8,9,33,22,10,11],"0-40":[24,16,7,8,35,25,26],"0-41":[35,26,17,18,8,27,9],"0-42":[16,11,6,24,17],"0-43":[14,6,32,23,15,7,24],"0-44":[27,20,12,6,13],"0-45":[19,12,6,27,20,13],"0-46":[15,7,35,26,16,8,17],"0-47":[11,48,35,23,12,49,50,36,24,37],"0-48":[22,14,6,7,30,15],"0-49":[21,13,6,30,22,14],"0-50":[18,9,41,31,32,19,42,20],"0-51":[6,29,22,15,7,30],"0-52":[40,29,20,9,41,30,31,10],"0-53":[21,23,14,30,31,15],"0-54":[7,38,28,18,8,39,29],"0-55":[45,33,22,11,46,34,23,35,47],"0-56":[10,42,31,41,9,20,30,40,8],"0-57":[30,40,9,20,29,39,8,19],"0-58":[7,34,25,17,8,35,26],"0-59":[37,18,27,36,8,17,26,35],"0-60":[42,32,20,21,9,43,22,10],"0-61":[42,31,20,41,10,30,19,40],"0-62":[22,14,7,31,23,15],"0-63":[16,8,37,38,28,17,18],"0-64":[21],"0-65":[24,16,32,8,25,33],"0-66":[32,23,24,15,7,25,16],"0-67":[24,12,5,6],"0-68":[35,25,17,8,36,26,37,27],"0-69":[18,29,17,38,8,28,16,37],"0-70":[25,15,16,34,26,35,17],"0-71":[9,41,31,20,8,40,30,19],"0-72":[9,44,32,21,10,45,33,34,22],"0-73":[22,13,14,31,23,15],"0-74":[31,20,9,42,32,21,22,10,11],"0-75":[7,32,24,33,15,16],"0-76":[37,28,18,8,38,29,19,9],"0-77":[17,35,26,9,18,36,27,37],"0-78":[2],"0-79":[1],"1-16":[22,13,14,32,23,24,15],"1-17":[20,13,6,28,21,14],"1-18":[17,8,37,28,18,19,9,38],"1-19":[27,19,8,38,28,29,9,10],"1-20":[23,14,15,7,24,25,16],"1-21":[33,24,16,7,8,34,25],"1-22":[7,34,25,17,8,35,26],"1-23":[28,18,8,39,29,19,9,40],"1-24":[28,19,9,38,29,39,40],"1-25":[27,5,6,28,29],"1-26":[12,5,13,6],"1-27":[18,9,38,27,19,28,29],"1-28":[7,29,21,13,22],"1-29":[22,12,13,6,24,14],"1-30":[22,15,6,7,30],"1-31":[18,9,39,29,19,40,41],"1-32":[13,6,28,20,29,21],"1-33":[33,24,16,7,8,34,25],"1-34":[7,35,27,18,8,36,9],"1-35":[6,31,24,15,7,16],"1-36":[39,28,18,9,40,29,19,30],"1-37":[22,12,14,32,23,15],"1-38":[7,38,28,19,8,9,29],"1-39":[16,7,38,28,17,18,8],"1-40":[22,14,7,32,23,15,24],"1-41":[21,14,6,7,29,30],"1-42":[12,13,6,26],"1-43":[14,6,32,23,15,7,24],"1-44":[20,27,28,21,29],"1-45":[19,12,6,27,20,13],"1-46":[7,8,35,26,9,36],"1-47":[31,20,9,43,32,21,10,44],"1-48":[14,6,30,23,15,7],"1-49":[32,23,15,7,33,24,34],"1-50":[9,41,30,19,10,20,31],"1-51":[6,30,22,23,15,7],"1-52":[24,15,16,35,25,36,26],"1-53":[21,15,22,31,32,23],"1-54":[25,8,36,26,27,9,37],"1-55":[43,33,21,9,10,44,22,11],"1-56":[8,39,29,20,9,40,30,10],"1-57":[1],"1-58":[1],"1-59":[1],"1-60":[8,37,29,18,19,38,39],"1-61":[29,19,38,9,28,18],"1-62":[6,30,14,22,5,29],"1-63":[34,25,16,7,33,24],"1-64":[24,15,7,33,34,25,16],"1-65":[1],"1-66":[16],"1-67":[2],"1-68":[37,28,18,8,38,29,19,9],"1-69":[19],"1-70":[2],"1-71":[36,28,8,17,37,29,18,38],"1-72":[9,42,31,20,10,43,32,21,44],"1-73":[14,6,30,23,15,7],"1-74":[35,26,18,8,36,27,37,9],"1-75":[7,29,30,15,31,32],"1-76":[16,8,35,26,15,7],"1-77":[1],"1-78":[19],"1-79":[36,28,18,8,37,38,19,9],"2-16":[23,15,7,32,24,16,8],"2-17":[32,24,16,7,33,8,25],"2-18":[17,7,37,28,18,8,19,9],"2-19":[30,19,9,41,31,20,21,10],"2-20":[14,6,28,21,29,7],"2-21":[7,35,26,17,8,36,37,27],"2-22":[18,8,38,28,19,9,39,29],"2-23":[44,33,22,10,45,34,23,11,46],"2-24":[28,17,8,37,38,18,9],"2-25":[14,6,28,29,30],"2-26":[20,21,13,28,14],"2-27":[6,35,36,19,7,9],"2-28":[15,8,16,35,36,17],"2-29":[22,15,7,33,23,24],"2-30":[22,15,23,7,24],"2-31":[31,20,9,42,32,21,10,43],"2-32":[14,6,29,30,22,7],"2-33":[8,40,30,19,9,41,31,20],"2-34":[17,8,40,29,18,19,41,30],"2-35":[16,7,33,24,25,8,34],"2-36":[8,40,31,20,9,41,42,21,10],"2-37":[38,28,18,8,9,29,19],"2-38":[19,10,42,31,20,21,43,32],"2-39":[17,9,39,30,18,19,20],"2-40":[24,15,7,33,34,25,16],"2-41":[22,14,7,31,23,15],"2-42":[20,12,13,6,27],"2-43":[17,7,8,28,18,19,9],"2-44":[6,13,19,20,21],"2-45":[7,33,24,16,8,34,25],"2-46":[35,27,17,8,36,18],"2-47":[44,35,23,10,45,46,11],"2-48":[6,31,24,15,7,32,16],"2-49":[32,25,15,7,33,16,17],"2-50":[21,22,8,32,33,9,10,11],"2-51":[14,6,7,24,15,25,16],"2-52":[38,28,18,9,39,29,19,40],"2-53":[34,15,7,16,8,17],"2-54":[19,29,9,18,39,28],"2-55":[10,47,35,22,11,48,36,23,49],"2-56":[33,44,22,32,43,10,21,31,42],"2-57":[1],"2-58":[1],"2-59":[6,36,26,17,7,37,27,8],"2-60":[3],"2-61":[2],"2-62":[31,7,15,30,6],"2-63":[26,18,8,9,27,28,29],"2-64":[1],"2-65":[34,24,25,8,35,36,26],"2-66":[1],"2-67":[16],"2-68":[22],"2-69":[26,35,7,18,27,36,8],"2-70":[3],"2-71":[1],"2-72":[9,43,31,20,10,44,32,21,33],"2-73":[22,14,7,31,23,15],"2-74":[28,18,8,38,29,19,9,39],"2-75":[24,16,7,33,25,34],"2-76":[1],"2-77":[1],"2-78":[2],"2-79":[2]},"daily":{"16-1":[22,6,14,32,23,24,15],"16-2":[31,13,14,23,32,24,15],"16-3":[31,6,14,23,32,24,15],"16-4":[6,31,32,23,14,15,24],"16-5":[6,22,23,32,14,15,24],"16-6":[13,31,32,23,14,15,24],"16-7":[13,22,23,32,14,15,24],"17-1":[20,6,13,28,21,14],"17-2":[27,13,6,21,28,14],"17-3":[27,6,13,21,28,14],"17-4":[5,28,21,13,6,14],"17-5":[5,21,28,13,6,14],"17-6":[12,28,21,6,13,14],"17-7":[12,21,28,6,13,14],"18-1":[7,18,37,28,8,9,19,38],"18-2":[17,8,28,37,18,19,9,38],"18-3":[7,18,28,37,8,9,19,38],"18-4":[36,28,18,8,37,38,19,9],"18-5":[27,37,18,8,28,38,19,9],"18-6":[36,28,8,18,37,38,9,19],"18-7":[27,37,8,18,28,38,9,19],"19-1":[27,8,19,38,28,29,9,10],"19-2":[37,19,8,28,38,29,9,10],"19-3":[37,8,19,28,38,29,9,10],"19-4":[7,38,28,19,8,9,29,10],"19-5":[7,28,38,19,8,9,29,10],"19-6":[18,38,28,8,19,9,29,10],"19-7":[18,28,38,8,19,9,29,10],"20-1":[23,6,7,15,24,25,16],"20-2":[32,14,15,7,24,25,16],"20-3":[32,6,7,15,24,25,16],"20-4":[6,32,24,15,7,16,25],"20-5":[6,23,24,15,7,16,25],"20-6":[14,32,24,7,15,16,25],"20-7":[14,23,24,7,15,16,25],"21-1":[33,24,7,16,34,25,8],"21-2":[24,33,16,7,8,25,34],"21-3":[24,33,7,16,25,34,8],"21-4":[16,7,33,24,25,8,34],"21-5":[16,7,24,33,34,8,25],"21-6":[7,16,33,24,25,8,34],"21-7":[7,16,24,33,34,8,25],"22-1":[16,34,25,8,17,35,26],"22-2":[7,25,34,17,8,26,35],"22-3":[16,25,34,8,17,26,35],"22-4":[25,16,7,35,26,17,8],"22-5":[34,16,7,26,35,17,8],"22-6":[25,7,16,35,26,8,17],"22-7":[34,7,16,26,35,8,17],"23-1":[28,8,18,39,29,9,19,40],"23-2":[38,18,8,29,39,19,9,40],"23-3":[38,8,18,29,39,9,19,40],"23-4":[8,38,28,19,9,39,29,40],"23-5":[8,28,38,19,9,29,39,40],"23-6":[18,38,28,9,19,39,29,40],"23-7":[8,18,28,39,9,19,29,40],"24-1":[28,9,19,38,29,39,40],"24-2":[37,19,9,29,38,39,40],"24-3":[37,9,19,29,38,39,40],"24-4":[9,37,28,38,29,39,40],"24-5":[9,28,37,29,38,39,40],"24-6":[19,37,28,38,29,39,40],"24-7":[19,28,37,29,38,39,40],"25-1":[27,5,6,28,29],"25-2":[27,5,6,28,29],"25-3":[27,5,6,28,29],"25-4":[5,27,28,6,29],"25-5":[5,27,28,6,29],"25-6":[5,27,28,6,29],"25-7":[5,27,28,6,29],"26-1":[5,12,6,13],"26-2":[12,5,13,6],"26-3":[5,12,6,13],"26-4":[25,20,13,6],"26-5":[20,25,13,6],"26-6":[25,20,6,13],"26-7":[20,25,6,13],"27-1":[8,19,38,27,9,28,29],"27-2":[18,9,27,38,19,28,29],"27-3":[8,19,27,38,9,28,29],"27-4":[37,27,19,9,38,28,29],"27-5":[26,38,19,9,27,28,29],"27-6":[37,27,9,19,38,28,29],"27-7":[26,38,9,19,27,28,29],"28-1":[13,29,21,7,22],"28-2":[7,21,29,13,22],"28-3":[13,21,29,7,22],"28-4":[21,13,7,29,22],"28-5":[29,13,7,21,22],"28-6":[21,7,13,29,22],"28-7":[29,7,13,21,22],"29-1":[22,5,6,13,24,14],"29-2":[32,12,13,6,24,14],"29-3":[32,5,6,13,24,14],"29-4":[5,32,24,13,6,14],"29-5":[5,22,24,13,6,14],"29-6":[12,32,24,6,13,14],"29-7":[12,22,24,6,13,14],"30-1":[29,22,6,7,30],"30-2":[29,15,6,7,30],"30-3":[29,6,15,7,30],"30-4":[6,29,22,30,7],"30-5":[6,22,29,30,7],"30-6":[15,29,22,30,7],"30-7":[15,22,29,30,7],"31-1":[9,18,19,39,29,40,41],"31-2":[18,9,29,39,19,40,41],"31-3":[9,18,19,29,39,40,41],"31-4":[38,28,29,19,39,40,41],"31-5":[28,38,39,19,29,40,41],"31-6":[38,28,29,19,39,40,41],"31-7":[28,38,39,19,29,40,41],"32-1":[6,13,28,20,29,21],"32-2":[13,6,20,28,21,29],"32-3":[6,13,20,28,21,29],"32-4":[28,20,13,6,29,21],"32-5":[20,28,13,6,21,29],"32-6":[28,20,6,13,29,21],"32-7":[20,28,6,13,21,29],"33-1":[33,24,7,16,34,25,8],"33-2":[24,33,16,7,8,25,34],"33-3":[24,33,7,16,25,34,8],"33-4":[16,7,33,24,25,8,34],"33-5":[16,7,24,33,34,8,25],"33-6":[7,16,33,24,25,8,34],"33-7":[7,16,24,33,34,8,25],"34-1":[25,36,8,18,26,9,27],"34-2":[17,7,27,36,18,8,9],"34-3":[17,26,36,8,18,27,9],"34-4":[26,17,8,36,27,18,9],"34-5":[16,8,27,36,17,9,18],"34-6":[7,17,36,27,8,18,9],"34-7":[17,26,36,8,18,27,9],"35-1":[14,31,24,7,15,16],"35-2":[6,23,24,15,7,16],"35-3":[14,23,24,7,15,16],"35-4":[23,14,15,7,24,16],"35-5":[31,14,15,7,24,16],"35-6":[23,6,7,15,24,16],"35-7":[31,6,7,15,24,16],"36-1":[39,28,8,19,40,29,9,30],"36-2":[28,39,18,9,29,40,19,30],"36-3":[28,39,8,19,29,40,9,30],"36-4":[18,8,39,29,19,9,40,30],"36-5":[18,8,28,40,19,9,29,30],"36-6":[8,18,39,29,9,19,40,30],"36-7":[8,18,28,40,9,19,29,30],"37-1":[22,6,14,32,23,15],"37-2":[31,12,14,23,32,15],"37-3":[31,6,14,23,32,15],"37-4":[6,31,32,23,14,15],"37-5":[6,22,23,32,14,15],"37-6":[12,31,32,23,14,15],"37-7":[12,22,23,32,14,15],"38-1":[18,38,28,8,19,9,29],"38-2":[7,28,38,19,8,9,29],"38-3":[18,28,38,8,19,9,29],"38-4":[27,19,8,38,28,29,9],"38-5":[37,19,8,28,38,29,9],"38-6":[27,8,19,38,28,29,9],"38-7":[37,8,19,28,38,29,9],"39-1":[6,17,38,28,7,8,18],"39-2":[16,7,28,38,17,18,8],"39-3":[6,17,28,38,7,8,18],"39-4":[37,28,17,7,38,8,18],"39-5":[27,38,17,7,28,8,18],"39-6":[37,28,7,17,38,18,8],"39-7":[27,38,7,17,28,18,8],"40-1":[22,6,15,32,23,7,24],"40-2":[31,14,7,23,32,15,24],"40-3":[31,6,15,23,32,7,24],"40-4":[6,31,23,15,7,32,24],"40-5":[6,22,32,15,7,23,24],"40-6":[14,31,23,7,15,32,24],"40-7":[6,14,23,32,7,15,24],"41-1":[21,6,14,7,29,30],"41-2":[28,14,6,7,29,30],"41-3":[28,6,14,7,29,30],"41-4":[6,28,21,29,7,30],"41-5":[6,21,28,29,7,30],"41-6":[14,28,21,29,7,30],"41-7":[14,21,28,29,7,30],"42-1":[4,6,13,26],"42-2":[25,26,13,6],"42-3":[4,6,13,26],"42-4":[25,26,13,6],"42-5":[4,26,13,6],"42-6":[25,26,6,13],"42-7":[12,26,6,13],"43-1":[6,14,32,23,7,15,24],"43-2":[14,6,23,32,15,7,24],"43-3":[6,14,23,32,7,15,24],"43-4":[31,22,15,7,32,23,24],"43-5":[22,31,15,7,23,32,24],"43-6":[31,22,7,15,32,23,24],"43-7":[22,31,7,15,23,32,24],"44-1":[20,27,28,21,29],"44-2":[27,20,21,28,29],"44-3":[27,20,21,28,29],"44-4":[27,20,21,28,29],"44-5":[20,27,28,21,29],"44-6":[27,20,21,28,29],"44-7":[20,27,28,21,29],"45-1":[19,5,13,27,20,6],"45-2":[26,12,6,20,27,13],"45-3":[26,5,13,20,27,6],"45-4":[5,26,20,13,6,27],"45-5":[5,19,27,13,6,20],"45-6":[12,26,20,6,13,27],"45-7":[12,19,27,6,13,20],"46-1":[7,35,26,8,9,36],"46-2":[25,26,35,8,9,36],"46-3":[25,26,35,8,9,36],"46-4":[25,8,35,26,36,9],"46-5":[34,8,26,35,36,9],"46-6":[7,8,35,26,36,9],"46-7":[7,8,26,35,36,9],"47-1":[31,9,20,43,32,10,21,44],"47-2":[43,20,9,31,44,21,10,32],"47-3":[43,9,20,31,44,10,21,32],"47-4":[9,43,31,20,10,44,32,21],"47-5":[9,31,43,20,10,32,44,21],"47-6":[20,43,31,9,21,44,32,10],"47-7":[20,31,43,9,21,32,44,10],"48-1":[6,14,30,23,7,15],"48-2":[14,6,22,23,15,7],"48-3":[6,14,22,23,7,15],"48-4":[30,22,14,15,7,23],"48-5":[22,30,14,15,7,23],"48-6":[30,22,6,7,15,23],"48-7":[22,30,6,7,15,23],"49-1":[32,23,7,15,33,24,34],"49-2":[23,32,15,7,24,33,34],"49-3":[23,32,7,15,24,33,34],"49-4":[15,7,32,23,33,24,34],"49-5":[15,7,23,32,24,33,34],"49-6":[7,15,32,23,33,24,34],"49-7":[7,15,23,32,24,33,34],"50-1":[18,41,30,10,19,20,31],"50-2":[9,29,30,19,10,20,31],"50-3":[9,18,19,30,10,20,31],"50-4":[29,18,19,10,30,31,20],"50-5":[41,18,19,10,30,31,20],"50-6":[29,9,10,19,30,31,20],"50-7":[41,9,10,19,30,31,20],"51-1":[14,30,22,23,7,15],"51-2":[6,22,30,15,7,23],"51-3":[14,22,30,7,15,23],"51-4":[22,14,6,7,23,15],"51-5":[30,14,6,7,23,15],"51-6":[22,6,14,15,23,7],"51-7":[30,6,14,15,23,7],"52-1":[24,7,16,35,25,36,26],"52-2":[34,15,16,25,35,26,36],"52-3":[34,7,16,25,35,26,36],"52-4":[7,34,35,25,16,36,26],"52-5":[7,24,25,35,16,26,36],"52-6":[15,34,35,25,16,36,26],"52-7":[15,24,25,35,16,26,36],"53-1":[21,7,22,31,32,23],"53-2":[21,30,22,31,23,32],"53-3":[30,7,31,22,23,32],"53-4":[7,30,31,22,23,32],"53-5":[7,21,22,31,32,23],"53-6":[15,30,31,22,23,32],"53-7":[15,21,22,31,32,23],"54-1":[25,26,8,36,37,27,9],"54-2":[35,36,8,26,27,37,9],"54-3":[35,36,8,26,27,37,9],"54-4":[25,26,8,36,37,27,9],"54-5":[35,36,8,26,27,37,9],"54-6":[25,26,8,36,37,27,9],"54-7":[35,36,8,26,27,37,9],"55-1":[43,33,9,21,22,44,10,11],"55-2":[43,21,9,33,44,22,10,11],"55-3":[43,9,21,33,44,10,22,11],"55-4":[9,43,33,21,22,10,44,11],"55-5":[9,33,43,21,22,10,44,11],"55-6":[21,43,33,9,10,22,44,11],"55-7":[21,33,43,9,10,22,44,11],"56-1":[8,19,39,30,9,20,40,10],"56-2":[8,29,39,20,9,30,40,10],"56-3":[8,19,29,40,9,20,30,10],"56-4":[19,8,39,30,20,9,40,10],"56-5":[19,8,29,40,20,9,30,10],"56-6":[8,19,39,30,9,20,40,10],"56-7":[8,19,29,40,9,20,30,10],"57-1":[28,9,8,27,18,38,7,26],"57-2":[1],"57-3":[11],"57-4":[20],"57-5":[28,9,27,8,18,38,26,7],"57-6":[20],"57-7":[30],"58-1":[22,15,7,30,21,14],"58-2":[22,29,14,30,15],"58-3":[22,15,7,30,21,14],"58-4":[22,15,30,7,21,14],"58-5":[22,30,15,7,21,29],"58-6":[22,14,29,30,15],"58-7":[22,30,7,15,21,29],"59-1":[10],"59-2":[1],"59-3":[10],"59-4":[19],"59-5":[17,8,26,36,16,7],"59-6":[19],"59-7":[8,17,26,36,7,16],"60-1":[29,8,18,37,19,38,39],"60-2":[29,8,19,39,28,7],"60-3":[37,8,18,29,19,38,39],"60-4":[8,37,29,18,19,38,39],"60-5":[8,29,19,39,7,28],"60-6":[29,8,18,37,19,38,39],"60-7":[37,8,18,29,19,38,39],"61-1":[29,19,38,28,9,18],"61-2":[29,19,38,9,28,18],"61-3":[29,19,38,28,9,18],"61-4":[37,29,18,9,38,19],"61-5":[37,29,18,9,38,19],"61-6":[37,29,18,9,38,19],"61-7":[37,29,18,9,38,19],"62-1":[8],"62-2":[1],"62-3":[21,29,6,22,30],"62-4":[16],"62-5":[6,30,22,14,5,29],"62-6":[16],"62-7":[6,30,22,14,5,29],"63-1":[34,25,7,16,33,24],"63-2":[25,34,16,7,24,33],"63-3":[25,34,7,16,24,33],"63-4":[34,25,15,6,16,7],"63-5":[25,34,16,7,24,33],"63-6":[34,25,7,16,33,24],"63-7":[25,34,7,16,24,33],"64-1":[24,7,15,33,34,25,16],"64-2":[33,15,7,24,25,34,16],"64-3":[33,7,15,24,25,34,16],"64-4":[7,33,24,15,16,34,25],"64-5":[7,24,33,15,16,25,34],"64-6":[15,33,24,7,16,34,25],"64-7":[15,24,33,7,16,25,34],"65-1":[9],"65-2":[1],"65-3":[9],"65-4":[15,6,22,32,7,23],"65-5":[15,6,22,32,7,23],"65-6":[7,14,22,32,15,23],"65-7":[7,14,22,32,15,23],"66-1":[16],"66-2":[24],"66-3":[24],"66-4":[16],"66-5":[24],"66-6":[16],"66-7":[24],"67-1":[23,17,6,24],"67-2":[2],"67-3":[23,17,6,24],"67-4":[2],"67-5":[2],"67-6":[8],"67-7":[8],"68-1":[37,28,8,18,38,29,9,19],"68-2":[27,38,18,8,28,29,19,9],"68-3":[27,38,8,18,28,29,9,19],"68-4":[17,8,38,28,18,19,9,29],"68-5":[17,8,28,38,18,19,9,29],"68-6":[7,18,38,28,8,9,19,29],"68-7":[7,18,28,38,8,9,19,29],"69-1":[19],"69-2":[27],"69-3":[27],"69-4":[19],"69-5":[27],"69-6":[19],"69-7":[27],"70-1":[11],"70-2":[2],"70-3":[11],"70-4":[2],"70-5":[2],"70-6":[11],"70-7":[11],"71-1":[26,8,17,38,27,28,18,29],"71-2":[1],"71-3":[26,38,8,17,27,18,28,29],"71-4":[26,17,8,38,27,28,18,29],"71-5":[36,28,17,8,37,29,18,38],"71-6":[26,8,17,38,27,28,18,29],"71-7":[31],"72-1":[20,43,31,9,21,44,32,10,33],"72-2":[9,31,43,20,10,32,44,21,33],"72-3":[20,31,43,9,21,32,44,10,33],"72-4":[31,20,9,43,32,21,10,44,33],"72-5":[43,20,9,31,44,21,10,32,33],"72-6":[31,9,20,43,32,10,21,44,33],"72-7":[43,9,20,31,44,10,21,32,33],"73-1":[22,6,15,31,23,7],"73-2":[6,22,31,15,7,23],"73-3":[14,22,31,7,15,23],"73-4":[14,6,31,23,15,7],"73-5":[6,22,31,15,7,23],"73-6":[6,14,31,23,7,15],"73-7":[14,22,31,7,15,23],"74-1":[28,8,18,38,29,9,19,39],"74-2":[18,8,28,38,19,9,29,39],"74-3":[8,18,28,38,9,19,29,39],"74-4":[28,18,8,38,29,19,9,39],"74-5":[18,8,28,38,19,9,29,39],"74-6":[28,8,18,38,29,9,19,39],"74-7":[8,18,28,38,9,19,29,39],"75-1":[16,34,15,7,25,33],"75-2":[33,15,7,16,34],"75-3":[33,7,15,25,16,34],"75-4":[7,33,25,16,34],"75-5":[34,16,33,25,7,15],"75-6":[24,34,16,7,25],"75-7":[33,7,15,25,16,34],"76-1":[10],"76-2":[1],"76-3":[10],"76-4":[20],"76-5":[29],"76-6":[20],"76-7":[29],"77-1":[12],"77-2":[1],"77-3":[12],"77-4":[22],"77-5":[32],"77-6":[22],"77-7":[32],"78-1":[12],"78-2":[2],"78-3":[12],"78-4":[20],"78-5":[28],"78-6":[20],"78-7":[28],"79-1":[11],"79-2":[2],"79-3":[11],"79-4":[20],"79-5":[29],"79-6":[20],"79-7":[29]}}
+if(typeof module!=='undefined')module.exports=ParcelFive
+
+</script>
+<script>
+'use strict'
 
 const ParcelGame = (() => {
   const levels = typeof module !== 'undefined' ? require('./levels.js') : ParcelLevels
@@ -2642,7 +2649,7 @@ const ParcelGame = (() => {
     red:['红灯轮换','有其他可通行的队列时，必须换列。'],
     nectar:['花蜜补给','水滴上车攒 1 滴蜜，花朵上车用 1 滴。'],
     spring:['弹簧插队','弹簧上车后，本列末组弹到队首。'],
-    ice:['隔岸融冰','左右各两列。另一侧每派一次，冰减 1。'],
+    ice:['隔岸融冰','左两列，右三列。对岸派一次，冰减 1。'],
     relay:['彩旗接力','彩旗上车后，下一次必须派旗上那列。']
   }
   function features(i) {
@@ -2836,13 +2843,34 @@ const ParcelGame = (() => {
           rest-=n
         }
       }
+      // A fresh open board always fills four rows without changing its brick count.
+      if(index<2){
+        while(pieces.length<16){
+          pieces.sort((a,b)=>b.n-a.n)
+          const first=pieces[0]
+          if(!first || first.n<2)break
+          const n=Math.floor(first.n/2)
+          first.n-=n
+          pieces.push({color:first.color,n})
+        }
+        // Mix colours across the previews while keeping the first four picks intact.
+        while(pieces.length){
+          const earlier=id-5
+          const recent=earlier<0?null:queues[earlier%lanes][Math.floor(earlier/lanes)].color
+          const rank=o=>pieces.filter(v=>v.color===o.color).length-(o.color===recent?4:0)
+          const best=pieces.reduce((a,b)=>rank(a)>=rank(b)?a:b)
+          pieces.splice(pieces.indexOf(best),1)
+          add(best.color,best.n)
+        }
+        return
+      }
       pieces.sort((a,b)=>b.n-a.n)
       for(const o of pieces)add(o.color,o.n)
     }
     if(index<2){
       const counts={}
       for(const c of board)if(c!=='.')counts[c]=(counts[c]||0)+1
-      // The four faces in the first row correspond to four visible colours.
+      // Keep the four introductory colours at the start of the first row.
       for(const c of index===0?'gobr':'brgw'){
         const n=Math.min(counts[c],c==='g'&&index===0?12:12+((id+index)%3)*3)
         add(c,n)
@@ -2872,7 +2900,7 @@ const ParcelGame = (() => {
     }
     s.intro=1
   }
-  function make(index, diff=0, custom) {
+  function original(index, diff=0, custom) {
     const { w, h, grid } = levels[index]
     const board = grid.join('').split('')
     const total = board.filter(c => c !== '.').length
@@ -2966,6 +2994,52 @@ const ParcelGame = (() => {
       queues[weights.indexOf(Math.min(...weights))].push(order)
     }
     return state
+  }
+
+  // Move complete groups to a fifth lane. Keep a valid route for stages
+  // where a flip, relay or spring depends on the original lane order.
+  function splitFive(s,ids){
+    if(s.queues.length===5)return s
+    const selected=new Set(ids)
+    const moved=new Map()
+    const queues=s.queues.map(q=>{
+      const keep=[]
+      for(let j=0;j<q.length;){
+        const a=q[j],n=a.duo?2:1
+        const group=q.slice(j,j+n)
+        if(selected.has(a.id))moved.set(a.id,group)
+        else keep.push(...group)
+        j+=n
+      }
+      return keep
+    })
+    queues.push([].concat(...ids.map(id=>moved.get(id)||[])))
+    return {...s,queues}
+  }
+  const layouts=typeof module!=='undefined'?require('./five.js'):ParcelFive
+  function five(s,verify=false){
+    if(s.queues.length===5)return s
+    if(s.index<2){
+      const orders=[].concat(...s.queues).sort((a,b)=>a.id-b.id)
+      s.queues=Array.from({length:5},()=>[])
+      orders.forEach((o,i)=>s.queues[i%5].push(o))
+      return s
+    }
+    if(verify)return splitFive(s,layouts.main[(s.diff||0)+'-'+s.index])
+    const sizes=s.queues.map(q=>q.length)
+    const count=Math.round(sizes.reduce((a,b)=>a+b,0)/5)
+    const selected=[]
+    for(let k=0;k<count;k++){
+      const start=(s.index+k)%4
+      const lane=s.diff && s.index>=4?[0,1,2,3].map(i=>(start+i)%4).find(i=>sizes[i]===Math.max(...sizes)):sizes.indexOf(Math.max(...sizes))
+      if(sizes[lane]<=1)break
+      selected.push(s.queues[lane][--sizes[lane]].id)
+    }
+    return splitFive(s,s.diff && s.index>=4?selected.reverse():selected.sort((a,b)=>a-b))
+  }
+  function make(index,diff=0,custom){
+    const s=original(index,diff,custom)
+    return custom?s:five(s,index>=16)
   }
 
   function send(state, lane, slot = state.slots.indexOf(null)) {
@@ -3108,7 +3182,7 @@ const ParcelGame = (() => {
       }).join('')
       if(dead.has(key))return null
       const choices=[]
-      for(let i=0;i<lanes;i++){
+      for(let i=0;i<s.queues.length;i++){
         const o=s.queues[i][0]
         if(!o || barriers(s,i))continue
         const visible=s.stock[o.color]||0
@@ -3188,7 +3262,7 @@ const ParcelGame = (() => {
     return choices.length ? choices[0].lane : -1
   }
 
-  return { levels, chapters, symbols, frost, features, capacity, inspect, descriptions, access, depart, barriers, layered, freePick, trackCombo, upgradeLesson, stage, lanes, cars, make, rim, lift, send, status, hint, plan, difficulties, forecast, solve }
+  return { levels, chapters, symbols, frost, features, capacity, inspect, descriptions, access, depart, barriers, layered, freePick, trackCombo, upgradeLesson, stage, lanes:5, cars, make, original, five, splitFive, rim, lift, send, status, hint, plan, difficulties, forecast, solve }
 })()
 if (typeof module !== 'undefined') module.exports = ParcelGame
 
@@ -3327,7 +3401,7 @@ function createArtwork(p) {
   }
 
   // Small, still silhouettes keep the colour and the remaining load readable together.
-  function squareAnimal(key,number) {
+  function squareAnimal(key,number,compact=false) {
     const stroke='#402923', paper='#fffdf2'
     const fill=key==='b'?'#a66b47':key==='r'?'#ff8680':colors[key][1]
     const signs=[-1,1]
@@ -3385,8 +3459,8 @@ function createArtwork(p) {
       }
     })
     if(number!=null){
-      rect(-17,5,34,20,7,paper)
-      label(number,0,16,20,'#33231f')
+      rect(-18,compact?4:5,36,compact?22:20,7,paper)
+      label(number,0,16,compact?22:20,'#33231f')
     }
   }
 
@@ -4242,8 +4316,8 @@ const ParcelExpress=(()=>{
       return {...item,variant:1+(cycle+day*3+k)%7,goal:k===2?6:4}
     })
   }
-  function craft(game,route){
-    const s=game.make(route.index,route.diff)
+  function permuted(game,route){
+    const s=game.original(route.index,route.diff)
     const mask=route.variant
     const order=[0,1,2,3].map(i=>i^((mask&4)>>1)^((mask>>(i>>1))&1))
     const q=s.queues
@@ -4252,6 +4326,10 @@ const ParcelExpress=(()=>{
       if(o.relay)o.relay=order.indexOf(o.relay-1)+1
     }
     return s
+  }
+  function craft(game,route){
+    const layouts=typeof module!=='undefined'?require('./five.js'):ParcelFive
+    return game.splitFive(permuted(game,route),layouts.daily[route.index+'-'+route.variant])
   }
   function fresh(day){
     return {day,runs:[null,null,null],badges:[0,0,0],best:[0,0,0],attempts:[0,0,0]}
@@ -4265,7 +4343,7 @@ const ParcelExpress=(()=>{
     trip.best[k]=Math.max(trip.best[k],state.best||0)
     return {earned,bonus:count(added)*10}
   }
-  return {today,schedule,craft,fresh,count,total,award}
+  return {today,schedule,permuted,craft,fresh,count,total,award}
 })()
 if(typeof module!=='undefined')module.exports=ParcelExpress
 
@@ -4289,7 +4367,7 @@ function createParcelSession(game, platform) {
   const rt = {
     now, profile, trip:express.fresh(day()),station:-1, state: null, actions: [], mode: '', parent: '', toast: null,
     page:0,flipped:-10,spent: {undo:0,hint:0}, waveTime:-10, planPage:0, rides: [], flights: [], pops: [], score: 0, target: -1, streak: 0,
-    cooldowns: [0,0,0,0], next: 0, lastLift: -1, saved: true, end: 0, winReward: 0
+    cooldowns: [0,0,0,0,0], next: 0, lastLift: -1, saved: true, end: 0, winReward: 0
   }
   const archive=[{},{},{}]
   const rewards=[4,12,32,80]
@@ -4491,12 +4569,12 @@ function createParcelSession(game, platform) {
     begin(0)
   }
   // Add empty seats to existing games without moving riders or losing undo history.
-  function expandSeats(save,d){
+  function expandSeats(save,d,dailyRoute){
     if(!save)return
     const size=game.difficulties[d].cars
     const initial=save.state
     // New opening rows are safe only before the first dispatch or player action.
-    if(initial && !initial.intro && game.freePick(initial) && initial.left===initial.total &&
+    if(initial && (!initial.intro || initial.queues.length===4) && game.freePick(initial) && initial.left===initial.total &&
        !initial.slots.some(Boolean) && !(save.actions||save.history||[]).length &&
        !(save.target>=0) && !(save.spent && (save.spent.hint || save.spent.undo))){
       save.state=make(initial.index,d)
@@ -4504,6 +4582,31 @@ function createParcelSession(game, platform) {
     for(const state of [save.state,...(save.actions||save.history||[])]){
       if(!state || !Array.isArray(state.slots))continue
       game.upgradeLesson(state)
+      if(state.queues.length===4){
+        if(!state.left)state.queues.push([])
+        else if(state.left===state.total && !state.slots.some(Boolean) && !state.turn && !state.serial && !state.dispatches && !(save.target>=0) && !(save.actions||save.history||[]).length){
+          if(dailyRoute && dailyRoute.index===state.index)Object.assign(state,express.craft(game,dailyRoute))
+          else if(!dailyRoute)Object.assign(state,game.five(state,state.index>=16))
+          else state.queues.push([])
+        }
+        else {
+          // Keep the current four heads and any running relay intact. Split
+          // only a tail group whose removal leaves a valid way to finish.
+          let adopted=false
+          for(const q of state.queues){
+            if(q.length<2)continue
+            const tail=q.length-2>=0 && q[q.length-2].duo?q[q.length-2]:q[q.length-1]
+            if(tail===q[0])continue
+            const candidate=game.splitFive(state,[tail.id])
+            if(game.solve(candidate,600).path){
+              state.queues=candidate.queues
+              adopted=true
+              break
+            }
+          }
+          if(!adopted)state.queues.push([])
+        }
+      }
       while(state.slots.length<size)state.slots.push(null)
     }
   }
@@ -4516,9 +4619,9 @@ function createParcelSession(game, platform) {
         if(save.archive)save.archive.forEach((a,i)=>{archive[i]=a||{}})
         save.saves.forEach((s,i)=>{saves[i]=s})
         if(save.trip && save.trip.day===day() && Array.isArray(save.trip.runs))rt.trip=save.trip
-        saves.forEach(expandSeats)
+        saves.forEach((save,d)=>expandSeats(save,d))
         archive.forEach((chapters,d)=>Object.values(chapters).forEach(entry=>expandSeats(entry,d)))
-        rt.trip.runs.forEach((run,k)=>{if(run)expandSeats(run,stations()[k].diff)})
+        rt.trip.runs.forEach((run,k)=>{if(run)expandSeats(run,stations()[k].diff,stations()[k])})
         home=save.diff
         if(Number.isInteger(save.station) && rt.trip.runs[save.station])enter(save.station)
         else loadMode(save.diff)
@@ -4603,13 +4706,13 @@ function createParcelSession(game, platform) {
     const first = reorder.findIndex(x=>possible[x.color] && !last.includes(x.id))
     const k = first === -1 ? reorder.findIndex(x=>possible[x.color]) : first
     if(k>=0) {
-      const dest = Math.floor(Math.random()*Math.min(4,reorder.length))
+      const dest = Math.floor(Math.random()*Math.min(game.lanes,reorder.length))
       ;[reorder[dest],reorder[k]] = [reorder[k],reorder[dest]]
     }
-    if(reorder.every((x,i)=>i>=4||x.id===last[i])) reorder.push(reorder.shift())
+    if(reorder.every((x,i)=>i>=game.lanes||x.id===last[i])) reorder.push(reorder.shift())
     remember(clone(state))
-    state.queues = [[],[],[],[]]
-    reorder.forEach((o,j)=>state.queues[j%4].push(o))
+    state.queues = Array.from({length:game.lanes},()=>[])
+    reorder.forEach((o,j)=>state.queues[j%game.lanes].push(o))
     rt.cooldowns.fill(now.t+.22)
     rt.target=-1
     message('队伍已重新排列',1)
@@ -4627,7 +4730,7 @@ function createParcelSession(game, platform) {
   function barrierText(lane,why){
     const s=rt.state,front=s.queues[lane][0]
     if(why==='flower')return '花蜜不足，先派带水滴的动物'
-    if(why==='ice')return '从第 '+(lane<2?'3 或 4':'1 或 2')+' 列再派 '+game.frost(s,front,lane)+' 次解冻'
+    if(why==='ice')return '从第 '+(lane<2?'3、4 或 5':'1 或 2')+' 列再派 '+game.frost(s,front,lane)+' 次解冻'
     if(why==='relay')return '彩旗接力，请先派第 '+(s.relay+1)+' 列'
     if(why==='lock')return '先派带 '+front.lock+' 号钥匙的动物'
     if(why==='red')return '红灯亮了，先从别列派一次'
@@ -5055,6 +5158,534 @@ if(typeof module!=='undefined')module.exports=parcelAudio
 <script>
 'use strict'
 
+// Long pictures are stored as a single bitmap. Each column has exactly one
+// open end, so neither a hole in its neighbour nor a side edge exposes a tile.
+const ParcelPanorama=(()=>{
+  const routes=[
+    ['橘猫出游',0,8,13],
+    ['海风来信',16,19,10],
+    ['午后甜铺',4,24,25,31],
+    ['星空漫步',36,33,34,32],
+    ['雪地邮差',64,65,68,70],
+    ['花园寻宝',9,48,52,54,55],
+    ['玩具列车',56,57,61,62,63],
+    ['深海假日',17,21,22,18,23],
+    ['火山探险',46,41,40,42,45,47],
+    ['云上马戏',72,73,74,76,77,78],
+    ['极光之夜',69,66,67,71,35,39,38],
+    ['彩虹环游',14,12,6,27,50,58,15,79]
+  ]
+  function picture(levels,index){
+    const route=routes[index],w=27+2*Math.floor(index/4)
+    const board=[]
+    // Each panel shares the same horizon. Bands of sky, ground and small
+    // clouds turn the original stamp artwork into one uninterrupted mural.
+    for(let k=route.length-1;k>0;k--){
+      const {grid,w:width,h:height}=levels[route[k]]
+      const sky=['a','p','a','y'][(index+k-1)%4]
+      const field=['g','o','a','g'][(index+k-1)%4]
+      const margin=Math.floor((w-width)/2)
+      for(let y=-4;y<height+3;y++){
+        for(let x=0;x<w;x++){
+          const cloud=Math.abs(x-(k%2?5:w-6))
+          const hill=Math.round(1.3*Math.sin(x*.36+index+k))
+          const star=(x*17+y*29+k*7)%47===0
+          let c=sky
+          if(y>=height-2+hill)c=field
+          else if(y>=height-5+hill)c=k%2?'y':'w'
+          else if((y===-2&&cloud<=3)||(y===-3&&cloud<=1)||star)c='w'
+          if(y===height+1 && (x+k)%7===0)c='y'
+          if(y===height+2)c=x<Math.floor(w*.25)||x>=Math.ceil(w*.75)?field:'o'
+          const pixel=grid[y] && grid[y][x-margin]
+          board.push(pixel && pixel!=='.'?pixel:c)
+        }
+      }
+    }
+    return {w,h:board.length/w,board}
+  }
+  function exposed(s){
+    const colors={}
+    for(let x=0;x<s.w;x++){
+      const y=s.floor[x]
+      if(y<0)continue
+      const cell=y*s.w+x,c=s.board[cell]
+      if(!colors[c])colors[c]=[]
+      colors[c].push(cell)
+    }
+    return colors
+  }
+  function lowest(s,color){
+    let cell=-1,row=-1
+    for(let x=0;x<s.w;x++){
+      const y=s.floor[x],i=y*s.w+x
+      if(y>row && s.board[i]===color){cell=i;row=y}
+    }
+    return cell
+  }
+  function take(s,color){
+    const i=lowest(s,color)
+    if(i>=0){s.floor[i%s.w]--;s.left--}
+    return i
+  }
+  function build(levels,index){
+    const {w,h,board}=picture(levels,index)
+    const total=board.length
+    const floor=Array(w).fill(h-1)
+    const work={w,h,board,left:total,floor:floor.slice()}
+    const queues=Array.from({length:5},()=>[])
+    const orders=[]
+    // Derive the quantities by actually clearing the picture. The serial
+    // order therefore gives a complete playable route, including linked pairs.
+    while(work.left){
+      const rim=exposed(work)
+      const choices=Object.keys(rim).map(color=>{
+        let depth=0,y=-1
+        for(const i of rim[color]){
+          y=Math.max(y,Math.floor(i/w))
+          for(let p=i;p>=0 && board[p]===color;p-=w)depth++
+        }
+        return {color,rank:Math.min(depth,34)+y*1.45}
+      })
+      choices.sort((a,b)=>b.rank-a.rank)
+      const id=orders.length
+      const color=choices[0].color
+      const limit=24+(id*7+index*5)%12
+      let n=0
+      while(n<limit && take(work,color)>=0)n++
+      orders.push({id,color,n})
+    }
+    let group=0
+    for(let j=0;j<orders.length;){
+      const a=orders[j++],progress=j/orders.length
+      const period=Math.max(4,9-Math.floor(index/2)-(progress>.55?2:0))
+      const linked=j<orders.length && (group===2||group%period===period-1)
+      const hidden=group>=5 && (group===5 || group%Math.max(3,7-Math.floor(index/3)-(progress>.5?2:0))===1)
+      const lane=(group*2+Math.floor(group/5)*2+index)%5
+      const q=queues[lane]
+      a.hidden=hidden && !!q.length
+      if(linked){
+        a.link=true
+        const b=orders[j++]
+        b.tail=true
+        b.hidden=a.hidden
+        q.push(a,b)
+      }else q.push(a)
+      group++
+    }
+    return {index,w,h,board,total,left:total,floor,queues,slots:Array(5).fill(null),moves:0,turn:0,links:0,reveals:0}
+  }
+  function available(s){return s.slots.filter(o=>!o).length}
+  function count(s,lane){const a=s.queues[lane][0];return !a?0:a.link?2:1}
+  function reveal(q){
+    if(!q.length)return false
+    const hidden=q[0].hidden
+    q[0].hidden=false
+    if(q[0].link)q[1].hidden=false
+    return hidden
+  }
+  function dispatch(s,lane){
+    const q=s.queues[lane],n=count(s,lane)
+    if(!n || n>available(s))return false
+    for(let j=0;j<n;j++){
+      const a=q.shift()
+      s.slots[s.slots.indexOf(null)]={...a,ticket:s.turn++}
+    }
+    if(n===2)s.links++
+    if(reveal(q))s.reveals++
+    s.moves++
+    return true
+  }
+  function step(s){
+    let k=-1
+    for(let i=0;i<s.slots.length;i++){
+      const o=s.slots[i]
+      if(o && (k<0||o.ticket<s.slots[k].ticket) && lowest(s,o.color)>=0)k=i
+    }
+    if(k<0)return null
+    const o=s.slots[k],color=o.color,cell=take(s,color)
+    if(!--o.n)s.slots[k]=null
+    return {cell,color,slot:k}
+  }
+  function stuck(s){
+    if(!s.left||s.slots.some(o=>o && lowest(s,o.color)>=0))return false
+    return s.queues.every((q,i)=>!q.length||count(s,i)>available(s))
+  }
+  function hint(s){
+    let best=-1,rank=-Infinity
+    s.queues.forEach((q,i)=>{
+      const a=q[0]
+      if(!a || count(s,i)>available(s))return
+      const score=(lowest(s,a.color)>=0?1000:0)-a.id
+      if(score>rank){rank=score;best=i}
+    })
+    return best
+  }
+  function groupStart(q,j){return q[j]&&q[j].tail?j-1:j}
+  function promote(s,i,j){
+    const q=s.queues[i],k=groupStart(q,j)
+    if(!q[k]||k<=0||q[k].hidden)return false
+    q.unshift(...q.splice(k,q[k].link?2:1))
+    return true
+  }
+  function sort(s){
+    const groups=[]
+    for(const q of s.queues){
+      while(q.length)groups.push(q.splice(0,q[0].link?2:1))
+    }
+    groups.sort((a,b)=>a[0].id-b[0].id)
+    groups.forEach((g,k)=>s.queues[k%5].push(...g))
+    for(const q of s.queues)if(reveal(q))s.reveals++
+  }
+  return {routes,build,lowest,exposed,step,dispatch,hint,stuck,available,count,sort,promote}
+})()
+if(typeof module!=='undefined')module.exports=ParcelPanorama
+
+</script>
+<script>
+'use strict'
+
+// The long-picture challenge runs on its own save slot, including its undo stack.
+function createMural(platform,p,art,levels,profile,button){
+  const game=typeof module!=='undefined'?require('./panorama.js'):ParcelPanorama
+  const {rect,line,dot,label,local,poly,fade}=p
+  const {colors,squareAnimal}=art
+  const {min,max,round,floor,ceil,abs}=Math
+  const key='paw-mural-v1', ink='#193f4b', paper='#fffdf6', mint='#087659'
+  let s=null,mode='',tip='',until=0,history=[],time=0,acc=0,offset=0,view=null
+  let aim=-1,boost=1,lit=[],latest=0,cache=null,lastIndex=-1,dirty=false
+  let finished=[],best={},active=false,lastSave=0
+  function store(){
+    try{
+      platform.save(key,JSON.stringify({active,s,finished,history,boost,best}))
+      dirty=false
+      lastSave=time
+    }catch(e){tell('存储空间不足，本次进度仅在打开时保留')}
+  }
+  function snapshot(){
+    const {board,...rest}=s
+    return JSON.parse(JSON.stringify(rest))
+  }
+  function remember(){
+    history.push(snapshot())
+    if(history.length>20)history.shift()
+  }
+  function tell(message,seconds=2){tip=message;until=time+seconds}
+  function clear(){
+    mode='';tip='';until=0;aim=-1;lit=[];acc=0
+    offset=max(...s.floor)+1
+  }
+  function start(index){
+    s=game.build(levels,index)
+    history=[]
+    clear()
+    store()
+  }
+  function open(){
+    active=true
+    if(!s)start(0)
+    else{clear();if(!s.left)mode='won';else if(game.stuck(s))mode='blocked';store()}
+  }
+  function close(){active=false;mode='';store()}
+  function sound(name){if(profile.sound)platform.sound(name)}
+  function finish(){
+    mode='won'
+    if(!finished.includes(s.index))finished.push(s.index)
+    best[s.index]=min(s.moves,best[s.index]||s.moves)
+    sound('win')
+    store()
+  }
+  function pause(){
+    if(!active)return
+    if(mode==='top')mode=''
+    store()
+  }
+  try{
+    const saved=JSON.parse(platform.read(key)||'null')
+    if(saved && saved.s && game.routes[saved.s.index] && saved.s.queues.length===5){
+      s=saved.s;history=saved.history||[];finished=saved.finished||[]
+      best=saved.best||{};boost=saved.boost===2?2:1
+      if(saved.active)open()
+    }
+  }catch(e){s=null;active=false}
+  function step(dt){
+    time+=dt
+    if(mode)return
+    if(!s.left){finish();return}
+    const speed=boost*(profile.motion?42:70)
+    acc=min(acc+dt*speed,8)
+    while(acc>=1){
+      acc--
+      const event=game.step(s)
+      if(!event){acc=0;break}
+      lit.push({...event,t:time})
+      latest=time
+      dirty=true
+      if(!s.left){finish();return}
+    }
+    lit=lit.filter(v=>time-v.t<.27)
+    const target=max(...s.floor)+1
+    offset=profile.motion?max(target,offset-(offset-target)*min(1,dt*12)):target
+    if(game.stuck(s)){mode='blocked';sound('oops');store()}
+    if(dirty && (time-lastSave>.65 || time-latest>.08))store()
+  }
+  function press(id){
+    if(id==='exit'){close();return}
+    if(id==='back'){mode=!s.left?'won':game.stuck(s)?'blocked':'';return}
+    if(id==='speed'){boost=boost===1?2:1;store();return}
+    if(id==='map'||id==='help'||id==='reset'){tip='';until=0;mode=id;return}
+    if(id==='restart'){start(s.index);return}
+    if(id==='next'){start((s.index+1)%game.routes.length);return}
+    if(id.startsWith('choose')){
+      const i=+id.slice(6)
+      if(i && !finished.includes(i-1) && !finished.includes(i)){tell('先搬完上一幅长图');return}
+      if(i===s.index){mode=s.left?(game.stuck(s)?'blocked':''):'won';return}
+      if(s.left && s.moves){pending=i;mode='switch';return}
+      start(i);return
+    }
+    if(id==='switch'){start(pending);return}
+    if(id==='undo'){
+      if(!history.length){tell('还没有可以撤回的操作');return}
+      s={...history.pop(),board:s.board}
+      clear();store();sound('undo');return
+    }
+    if(id==='top'){mode=mode==='top'?'':'top';tip='';until=0;return}
+    if(id==='sort'){
+      remember();game.sort(s);mode='';aim=game.hint(s)
+      tell('已按搬运顺序排列，连锁砖保持相连')
+      store();return
+    }
+    if(id==='hint'){
+      aim=game.hint(s)
+      tell(aim<0?'先等一格空出来':game.lowest(s,s.queues[aim][0].color)<0?'先点绿框，让后排上来':'点绿框里的方块，搬底边同色砖')
+      return
+    }
+    if(id==='picture'){mode='overview';return}
+    if(!id.startsWith('tile'))return
+    const [i,j]=id.slice(4).split('-').map(Number)
+    const q=s.queues[i],a=q[j]
+    if(!a)return
+    if(mode==='top'){
+      if(a.hidden){tell('问号砖到队首才揭开');return}
+      if(j===0||(j===1&&a.tail)){mode='';return}
+      remember()
+      if(game.promote(s,i,j)){mode='';aim=i;tell('已移到这一列最前面');store()}
+      else history.pop()
+      return
+    }
+    if(j>0 && !(j===1&&a.tail)){
+      tell(a.hidden?'问号砖到最前排才会揭开':'先点最上排，也可用「置顶」')
+      return
+    }
+    if(game.count(s,i)>game.available(s)){tell(q[0].link?'连锁砖要两个空位':'等一个空位再派车');return}
+    remember()
+    const reveals=s.reveals,link=q[0].link
+    game.dispatch(s,i)
+    aim=-1;tip='';until=0
+    if(s.reveals>reveals)tell('问号揭开了，是'+colors[q[0].color][4]+'！',1.25)
+    else if(link)tell('两块一起出发，各占一个位置',1.2)
+    sound('hop')
+    store()
+  }
+  let pending=0
+  function keyboard(k){
+    if(k==='escape'){
+      if(mode==='won'||mode==='blocked'||!mode)close()
+      else press('back')
+    }else if(k==='enter'&&mode==='won')press('next')
+    else if(k==='z'&&s.left)press('undo')
+    else if(!mode){
+      if(/^[1-5]$/.test(k))press('tile'+(+k-1)+'-0')
+      else {
+        const id=({h:'hint',s:'sort',f:'speed',l:'map',r:'reset','?':'help',c:'exit'})[k]
+        if(id)press(id)
+      }
+    }
+    return true
+  }
+  function pill(id,caption,x,y,w,h,fill=paper,color=ink,font=18){
+    button(id,x,y,w,h,()=>{
+      rect(-w/2,-h/2+2,w,h,13,'#153d4c30')
+      rect(-w/2,-h/2,w,h,13,fill,'#23465323',1)
+      label(caption,0,1,font,color)
+    })
+  }
+  function chain(x,y,scale){
+    local(x,y,scale,0,()=>{
+      rect(-6,-14,12,18,6,'#ffc23a','#703516',2)
+      rect(-6,-4,12,18,6,'#ffce53','#703516',2)
+      line([0,-6,0,6],'#65391c',3)
+    })
+  }
+  function pixels(){
+    if(cache && lastIndex===s.index)return
+    cache=platform.layer()
+    cache.width=s.w*18;cache.height=s.h*18
+    const pen=cache.getContext('2d')
+    s.board.forEach((c,i)=>{
+      const x=i%s.w*18,y=floor(i/s.w)*18
+      const [hi,base,lo,edge]=colors[c]
+      pen.fillStyle=edge;pen.fillRect(x,y,18,18)
+      pen.fillStyle=lo;pen.fillRect(x+.5,y+.5,17,17)
+      pen.fillStyle=base;pen.fillRect(x+1,y+1,16,14.8)
+      pen.fillStyle=hi;pen.fillRect(x+2,y+1,14,1.8)
+    })
+    lastIndex=s.index
+  }
+  function drawBoard(l,top,bottom){
+    pixels()
+    const height=bottom-top
+    // If a column clears much faster than its neighbours, keep its active
+    // bottom brick visible, too. Empty columns no longer affect the zoom.
+    const span=offset-min(...s.floor.filter(y=>y>=0))
+    const d=min(382/s.w,height/max(23,span+1))
+    const width=d*s.w,x0=-width/2
+    const base=bottom-offset*d
+    const c=p.ctx
+    rect(x0-6,top-6,width+12,height+12,10,'#234d59')
+    rect(x0,top,width,height,3,'#d2e5df')
+    c.save()
+    c.beginPath();c.rect(x0,top,width,height);c.clip()
+    c.drawImage(cache,x0,base,width,s.h*d)
+    for(let x=0;x<s.w;x++){
+      const y=base+(s.floor[x]+1)*d,xx=x0+x*d
+      if(y<bottom)rect(xx-.1,y,d+.2,bottom-y+.5,0,'#d2e5df')
+      if(s.floor[x]>=0){
+        rect(xx,y-d,d,d,1,'#fff9b02c')
+        line([xx+1,y-1,xx+d-1,y-1],'#fffbd2',2.1)
+      }
+    }
+    c.restore()
+    const travel=(s.total-s.left)/s.total
+    rect(width/2+11,top,5,height,3,'#49888c42')
+    rect(width/2+10,bottom-max(9,height*travel),7,max(9,height*travel),4,mint)
+    button('picture',0,(bottom+top)/2,width,height,()=>{})
+    view={base,d,x0,bottom}
+  }
+  function draw(l,hit){
+    const {H}=l
+    const dock=H-359,front=H-249
+    rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#e6f5ed')
+    rect(l.left-1,dock+36,l.right*2+2,l.bottom-dock+4,0,'#fff8e9')
+    pill('exit','‹ 主线',-174,38,78,42)
+    pill('map','长图 '+(s.index+1)+' / 12',0,36,158,40,'#164955',paper,20)
+    pill('help','玩法',174,38,78,42)
+    label(game.routes[s.index][0]+'   ·   '+(s.total-s.left)+' / '+s.total+' 块',0,76,16,ink)
+    drawBoard(l,99,dock-43)
+    for(let j=0;j<5;j++){
+      const x=(j-2)*74,o=s.slots[j]
+      rect(x-33,dock-28,66,56,10,o?'#fff4ce':'#f7fffb','#648b87',2.1)
+      if(o)local(x,dock,.78,0,()=>squareAnimal(o.color,o.n,true))
+      else label('空位',x,dock+1,16,'#60807c')
+    }
+    if(profile.motion)for(const v of lit.slice(-7)){
+      const t=min(1,(time-v.t)/.27)
+      const x=view.x0+(v.cell%s.w+.5)*view.d
+      const y=max(100,min(view.bottom,view.base+(floor(v.cell/s.w)+.5)*view.d))
+      fade(1-t*.75,()=>rect(x*(1-t)+(v.slot-2)*74*t-5,y*(1-t)+dock*t-5-18*Math.sin(t*3.14),10,10,2,colors[v.color][1],paper,1.5))
+    }
+    const bestLane=aim>=0?aim:s.moves<3?game.hint(s):-1
+    const text=until>time?tip:mode==='top'?'点后排方块置顶，再点「置顶」取消':
+      !s.moves?'点绿框，先消每列最底下的同色砖':
+      s.moves===1?'问号砖排到最前面，就会露出颜色':
+      s.moves===2?'金链连着的两块会一起上车':
+      game.available(s)<2?'空位不多了，优先搬底边颜色':'从下往上搬，点长图可看全貌'
+    label(text,0,dock+57,17,until>time?'#a04c19':mint)
+    for(let i=0;i<5;i++){
+      const x=(i-2)*76,q=s.queues[i]
+      for(let j=3;j>=0;j--){
+        const o=q[j]
+        if(!o)continue
+        const y=front+(j?55+(j-1)*44:0)
+        const z=j?.65:.89
+        const highlighted=!j&&bestLane===i
+        if(highlighted)rect(x-32,y-32,64,63,12,'#bff6da',mint,3.6)
+        button('tile'+i+'-'+j,x,y,j?56:67,j?39:54,()=>{
+          local(0,0,z,0,()=>{
+            if(o.hidden){
+              rect(-26,-26,52,54,9,'#586483','#2c3551',3)
+              label('?',0,3,36,'#fff8dc')
+            }else squareAnimal(o.color,o.n,!!j)
+          })
+        })
+        if(o.link)chain(x-(j?21:26),y+(j===3?11:j?22:27),j?.71:.86)
+        if(o.tail && j===0)chain(x-25,y,.74)
+        if(highlighted){dot(x-27,y-25,9,mint,paper,1.8);line([x-31,y-25,x-28,y-22,x-23,y-28],paper,2.2)}
+      }
+    }
+    const row=H-46
+    pill('undo','撤回',-170,row,72,52,paper,history.length?ink:'#999')
+    pill('speed',boost+'×',-92,row,68,52)
+    pill('hint','提示',-9,row,84,52,'#ffd66e')
+    pill('top',mode==='top'?'取消':'置顶',80,row,80,52,mode==='top'?'#ffca93':'#b5ebd7')
+    pill('sort','排序',169,row,78,52)
+    if(mode && mode!=='top')dialog(l,hit)
+  }
+  function dialog(l,hit){
+    hit()
+    rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#153847a6')
+    const cy=l.H/2
+    const names={map:'长图挑战',help:'从下往上搬',overview:game.routes[s.index][0],blocked:'车位堵住了',won:'整幅搬完啦！',reset:'重玩这幅长图？',switch:'切换长图？'}
+    const h=mode==='overview'?700:mode==='map'?560:mode==='help'?478:328
+    const y=cy-h/2
+    rect(-192,y,384,h,25,'#fff9e9',ink,3)
+    label(names[mode],0,y+40,26,ink)
+    const note=(txt,dy,size=17)=>label(txt,0,y+dy,size,ink)
+    if(mode==='map'){
+      note('已完成 '+finished.length+' / '+game.routes.length+' 幅',77)
+      game.routes.forEach(([name],k)=>{
+        const x=(k%3-1)*112,yy=y+135+floor(k/3)*82
+        const locked=k&&!finished.includes(k-1)&&!finished.includes(k)
+        button('choose'+k,x,yy,102,74,()=>{
+          rect(-51,-36,102,72,11,k===s.index?'#9de3c3':locked?'#ede7dc':'#ffdf8c')
+          label((finished.includes(k)?'✓  ':'')+(k+1),0,-13,20,ink)
+          label(name,0,12,16,locked?'#79786f':ink)
+        })
+      })
+      if(until>time)label(tip,0,y+452,16,'#af5313')
+      else if(s.left)pill('reset','重玩本图',0,y+453,172,38,'#ffdc89')
+      else note('逐幅解锁，长图和主线分别保存',457,16)
+    }else if(mode==='overview'){
+      const d=min(310/s.w,502/s.h),w=d*s.w
+      p.ctx.drawImage(cache,-w/2,y+73,w,s.h*d)
+      const yy=y+73+d*max(...s.floor)
+      line([-w/2-9,yy,w/2+9,yy],'#fff',5)
+      line([-w/2-9,yy,w/2+9,yy],mint,2.5)
+      note('共 '+s.h+' 行，绿线是当前进度',605,16)
+    }else if(mode==='help'){
+      const info=[['只搬每列最底下的砖','搬掉一块，正上方的砖才露出来。'],['点前排的方块动物','数字是搬运量，没装满会占车位。'],['金链和问号','连锁砖占两格，问号到前排揭开。'],['置顶和排序','置顶可选后排，排序按搬运顺序整理。']]
+      info.forEach(([a,b],j)=>{
+        label(a,-155,y+95+j*76,20,mint,null,null,900,'left')
+        label(b,-155,y+124+j*76,16,ink,null,null,700,'left')
+      })
+    }else if(mode==='won'){
+      note('搬完 '+s.total+' 块砖，用了 '+s.moves+' 步',101,20)
+      note('连锁 '+s.links+' 次    揭开 '+s.reveals+' 组问号',144)
+      note('本图最佳 '+best[s.index]+' 步',180)
+      pill(s.index===11?'map':'next',s.index===11?'查看全部长图':'下一幅',0,y+231,230,50,'#91e0b2')
+      pill('exit','回主线',-78,y+287,132,40)
+      pill('restart','再玩一次',78,y+287,132,40)
+      return
+    }else if(mode==='blocked'){
+      note('车上的动物都在等其他颜色。',99)
+      note('撤回后，选底边已有的颜色。',135)
+      pill('undo','撤回一步',0,y+205,230,54,'#91e0b2')
+      pill('reset','重玩本图',-78,y+272,132,46)
+      pill('exit','回主线',78,y+272,132,46)
+      return
+    }else{
+      note('当前长图的搬运进度会清空',117)
+      pill(mode==='switch'?'switch':'restart','确定',0,y+198,220,50,'#ffce70')
+    }
+    pill('back','继续搬砖',0,y+h-48,200,48,'#95e5bd')
+  }
+  return {open,press,keyboard,step,draw,pause,get active(){return active}}
+}
+if(typeof module!=='undefined')module.exports=createMural
+
+</script>
+<script>
+'use strict'
+
 function startParcelGame(platform) {
   const common = typeof module !== 'undefined'
   const rules = common ? require('./logic.js') : ParcelGame
@@ -5067,6 +5698,7 @@ function startParcelGame(platform) {
   const { ink, cream, coin, leaf, icon, creature, squareAnimal, train, brick, colors, skins } = art
   const { sin, cos, min, max, abs, pow, PI, floor } = Math
   const { profile, now } = rt
+  const mural=(common?require('./mural.js'):createMural)(platform,p,art,rules.levels,profile,button)
   const ctx = canvas.getContext('2d'), bg=platform.layer(), picture=platform.layer()
   const clay='#703619'
   const clamp=(x,a=0,b=1)=>max(a,min(b,x))
@@ -5090,16 +5722,19 @@ function startParcelGame(platform) {
     const R=w/zoom/2
     const offset=head+(worldH-H)*zoom*.5
     const wide=clamp((R-244)/280)
-    const rail=H-337-min(17,(H-840)*.16)
+    const rail=H-356-min(10,(H-840)*.08)
     const z=.84+wide*.045
-    const qPitch=96+wide*21
-    const lanes=[-1.5,-.5,.5,1.5].map(n=>n*qPitch)
-    const stride=(H-rail-213)*.5
+    const qPitch=82+wide*9
+    const lanes=[-2,-1,0,1,2].map(n=>n*qPitch)
+    // Leave a full touch target at the head of each column, then three previews.
+    const front=rail+95, stride=59
+    const backStep=(H-111-front-stride)/2
+    const queueScale=min(.73,(backStep-2)/69)
     const header=48
     const top=-offset/zoom
     const bottom=(h-offset)/zoom
     l={W:w,H,w,h,dpr,zoom,ratio:zoom*dpr, cx:w/2, cy:offset, right:R,left:-R,wide,top,bottom,
-      rail,trainZoom:z,lanes,qPitch,stride,header,front:rail+99,
+      rail,trainZoom:z,lanes,qPitch,stride,backStep,queueScale,header,front,
       road:222+wide*41, mill:[min(R-79,390),rail-38,clamp((R-260)/215,.6,.98)],
       house:min(R-108,421),houseScale:clamp((R-266)/211,.57,1.05),
       buttons:H-48, hudEdge:min(R-21,820)-13, toolPitch:108+wide*26
@@ -5550,10 +6185,9 @@ function startParcelGame(platform) {
   function hud() {
     const {hudEdge:edge}=l,s=rt.state
     const x=edge-21, teal='#244e59'
-    button('shop',-x-1,40,98,37,()=>{
-      rect(-48,-17,96,34,17,'#ffffffda')
-      coin(-30,0,14)
-      label(profile.coins,11,1,18,teal)
+    button('mural',-x,40,98,36,()=>{
+      rect(-48,-17,96,34,15,'#126353')
+      label('长图挑战',0,1,17,'#fffce8')
     })
     button(rt.playing()?'daily':'difficulty',-x,79,99,36,()=>{
       rect(-48,-16,96,32,16,'#ffffffda')
@@ -5659,10 +6293,10 @@ function startParcelGame(platform) {
     label(txt,0,y+1,18,tone,null,null,800)
   }
   function passengers(guide) {
-    const { rail,front,lanes,stride,wide,car,trainZoom:z }=l
+    const { rail,front,lanes,stride,backStep,queueScale,qPitch,car,trainZoom:z }=l
     const { state:s,rides,now:{t},target:chosen }=rt
     const time=profile.motion?t:0
-    const size=1.02+wide*.075
+    const size=.95
     const bump=sin(time*4)*2
     const array=rules.rim(s)
     const asking=inspection && inspection.why==='ice'?inspection.lane:
@@ -5675,19 +6309,16 @@ function startParcelGame(platform) {
       const relay=s.relay===i
       const slide=profile.motion?clamp((rt.cooldowns[i]-t)/.24):0
       const hover=focused==='lane'+i
-      for(let level=2;level>=0;level--){
-        const row=level+slide*slide
+      const shift=slide*slide
+      for(let level=3;level>=0;level--){
+        if(level && !q[level])continue
+        const row=level+shift
         const flip=profile.motion?clamp(1-(t-rt.flipped)/.32):0
-        const px=x*(1+.019*row)+(level<2?sin(flip*PI)*(level?-16:16):0)
+        const px=x+(level<2?sin(flip*PI)*(level?-11:11):0)
         const jump=!level && profile.motion && rt.springLane===i?sin(clamp((t-rt.springTime)/.42)*PI)*21:0
-        const y=front+row*stride+(level===1?4:0)-jump
+        const y=front+min(1,row)*stride+max(0,row-1)*backStep-jump
         const order=q[level]
-        if(level && !order) {
-          if(q.length) paw(px,y,.89,'#c4833e66',i%2?.16:-.17)
-          continue
-        }
         if(level===0) {
-          const w=80+wide*12
           const cy=front+4
           const selected=!inspection && i===guide.lane
           const risky=!inspection && guide.risks.includes(i)
@@ -5701,47 +6332,48 @@ function startParcelGame(platform) {
             paw(x,cy-3,1.44,'#d9a357',-.14)
             continue
           }
-          target('lane'+i,x,front+2,w+8,76)
+          target('lane'+i,x,front,qPitch-1,68)
         }
-        const z=(1-row*.176)*size
+        const z=size+(queueScale-size)*min(1,row)
         const ice=rules.frost(s,order,i)
         const up=level?0:clicked==='lane'+i?3:chosen===i || hover?-5:0
-        if(level)target(level===1&&q[0].duo?'lane'+i:'queue',px,y,70*z,59*z)
-        fade((1-.108*row)*(level===2?1-slide*slide:1),()=>{
+        if(level)target(level===1&&q[0].duo?'lane'+i:'queue',px,y,70*z,min(backStep,68*z))
+        fade((1-.045*row)*(level===3?1-shift:1),()=>{
           if(!level && !ice && (reason==='relay'||reason==='flower'))p.ctx.globalAlpha*=.66
           if(ice)iceCase(px,y,z,ice,true)
-          local(px,y+(ice?4:up),z*(ice?.82:1),0,()=>squareAnimal(order.color,order.n))
+          local(px,y+(ice?4*z:up),z*(ice?.82:1),0,()=>squareAnimal(order.color,order.n,level>0))
           if(ice)iceCase(px,y,z,ice,false)
           if(s.index>=16){
             if(!level && !ice && (reason==='relay'||reason==='flower'))p.ctx.globalAlpha/=.66
-            token(s,order,px+27*z,y-15*z,z*(level?.82:.98),i)
-            if(order.duo && level<2){
+            token(s,order,px+25*z,y-15*z,z*(level?.94:.88),i)
+            if(order.duo && level<3){
+              const gap=level?backStep:stride
               const xx=px-29*z
-              line([xx,y+13*z,xx,y+stride-12*z],ink,5.5)
-              line([xx,y+13*z,xx,y+stride-12*z],'#ff87ac',3.4)
-              mark('duo',xx,y+stride*.5,.84*z)
+              line([xx,y+13*z,xx,y+gap-12*z],ink,4.8)
+              line([xx,y+13*z,xx,y+gap-12*z],'#ff87ac',2.8)
+              mark('duo',xx,y+gap*.5,.77*z)
             }
             if(!level && reason==='red')mark('red',px-29*z,y+(s.index>=48?5:-11)*z,.94)
             if(!level && !rules.access(s,order)){
-              line([px-33,y+8,px+33,y+8],ink,5.4)
-              line([px-33,y+8,px+33,y+8],'#ffbb47',2.5)
+              line([px-31,y+3,px+31,y+3],ink,4.5)
+              line([px-31,y+3,px+31,y+3],'#ffbb47',2.4)
             }
           }
         })
       }
       if(!inspection && guide.lane===i && s.relay!==i){
-        const cy=front+(s.index>=48?14:-24),cx=x-34
+        const cy=front+(s.index>=48?14:-24),cx=x-29
         dot(cx,cy,11,'#00825c','#ffffff',2)
         line([cx-5,cy,cx-1,cy+4,cx+6,cy-5],'#ffffff',2.8)
       }
       if(asking>=0 && (i<2)!==(asking<2) && !reason && rt.cooldowns[i]<=t && rt.canSeat(i)){
-        rect(x-43-wide*6,front-30,86+wide*12,68,21,null,'#006a54',5)
-        rect(x-42-wide*6,front-29,84+wide*12,66,20,null,'#bcff67',3)
+        rect(x-36,front-33,72,66,15,null,'#006a54',5)
+        rect(x-35,front-32,70,64,14,null,'#bcff67',3)
       }
       const thaw=rt.thawed[i]
       if(thaw && q.length && q[0].id===thaw.id && now.ui-thaw.at<1.6){
         const u=clamp((now.ui-thaw.at)/.55)
-        iceBadge(x+18,front-23,.98,0,true)
+        iceBadge(x+14,front-23,.87,0,true)
         if(profile.motion && u<1)for(let k=0;k<8;k++){
           const a=k*PI/4
           spark(x+cos(a)*(27+u*18),front+sin(a)*(19+u*18),8*(1-u),k%2?'#fff':'#79fbff',a+u)
@@ -5749,11 +6381,11 @@ function startParcelGame(platform) {
       }
       if(s.index>=48 && q.length){
         const shade=relay?'#9123a5':rules.features(s.index).ice?(i<2?'#1a78ac':'#8551a5'):'#ad622c'
-        dot(x-34,front-26,10.9,shade,cream,1.8)
-        label(i+1,x-34,front-25,15,cream)
+        dot(x-28,front-24,10,shade,cream,1.8)
+        label(i+1,x-28,front-23,15,cream)
       }
       if(chosen===i && q.length){
-        local(x-(s.index>=48?0:34+wide*4),front-(s.index>=48?37:28)+bump,.88,s.index>=48?0:.34,()=>{
+        local(x-(s.index>=48?0:28),front-(s.index>=48?33:26)+bump,.8,s.index>=48?0:.34,()=>{
           poly([-14,-5,-7,-5,-7,-18,7,-18,7,-5,14,-5,0,10],'#ffe544',ink,3.4)
           line([-3,-15,-3,-4],'#fffbc3',3.1)
         })
@@ -5999,20 +6631,20 @@ function startParcelGame(platform) {
       const dy=min(44,323/rows)
       const scale=min(1,dy/36)
       s.queues.forEach((q,i)=>{
-        const x=(i-1.5)*82
-        rect(x-37,y+195,74,324,14,'#e7b87773','#d5a56b',1.4)
+        const x=(i-2)*67
+        rect(x-31,y+195,62,324,12,'#e7b87773','#d5a56b',1.4)
         q.forEach((o,j)=>{
           const cy=y+195+(j+.5)*dy
           const ice=rules.frost(s,o,i)
-          if(ice)rect(x-36,cy-dy*.5+1,72,dy-2,9,'#b7efff','#116592',1.8)
-          else if(!j)rect(x-36,cy-dy*.5+1,72,dy-2,11,s.relay===i?'#ffc9ed':'#ffda58',s.relay===i?'#bc278a':'#b46a23',1.8)
-          local(x+(ice?5:-10),cy-1,(ice?.39:.5)*scale,0,()=>squareAnimal(o.color,null))
-          label(o.n,x+(ice?25:18),cy+1,min(ice?14.5:16.8,dy*.64),ink)
-          if(ice)iceBadge(x-20,cy,min(.67,dy/26),ice)
+          if(ice)rect(x-30,cy-dy*.5+1,60,dy-2,9,'#b7efff','#116592',1.8)
+          else if(!j)rect(x-30,cy-dy*.5+1,60,dy-2,11,s.relay===i?'#ffc9ed':'#ffda58',s.relay===i?'#bc278a':'#b46a23',1.8)
+          local(x+(ice?4:-7),cy-1,(ice?.34:.44)*scale,0,()=>squareAnimal(o.color,null))
+          label(o.n,x+(ice?20:15),cy+1,min(ice?13:15.6,dy*.64),ink)
+          if(ice)iceBadge(x-17,cy,min(.55,dy/26),ice)
           if(s.index>=16){
-            token(s,o,x-26,cy-2,.67,i)
+            token(s,o,x-22,cy-2,.6,i)
             if(o.duo)mark('duo',x-25,cy+dy/2,.63)
-            if(!j && rules.barriers(s,i)==='red')mark('red',x+31,cy,.57)
+            if(!j && rules.barriers(s,i)==='red')mark('red',x+26,cy,.5)
           }
         })
       })
@@ -6039,7 +6671,8 @@ function startParcelGame(platform) {
       overlayButton('confirm','重新开始',-81,y+232,139,'cream',18)
       overlayButton('levels',rt.playing()?'返回专列':'选择关卡',81,y+232,139,'cream',18)
       overlayButton(rt.playing()?'home':'difficulty',rt.playing()?'暂存并回到主线':'切换难度  ·  '+rt.limits().name,0,y+301,302,'blue',19)
-      overlayButton('album','旅行明信片  ·  '+rt.cards.size+' / 80',0,y+368,302,'gold',19)
+      overlayButton('album','明信片 '+rt.cards.size+'/80',-81,y+368,139,'gold',17)
+      overlayButton('shop','换装 '+profile.coins+' 币',81,y+368,139,'gold',17)
       overlayButton('back','继续搬砖',0,y+439,226,'jade',22)
     } else if(mode==='levels'){
       stationMap(s,y)
@@ -6129,6 +6762,11 @@ function startParcelGame(platform) {
   function render() {
     if(!l)return
     targets=[]
+    if(mural.active){
+      coords(ctx)
+      mural.draw(l,()=>{targets=[]})
+      return
+    }
     scenery()
     tiles()
     art.platformTrain(l,rt.state,rt.rides,profile.skin)
@@ -6159,7 +6797,7 @@ function startParcelGame(platform) {
       const t=targets[i]
       if(abs(t.x-a)>t.w*.5 || abs(t.y-b)>t.h*.5)continue
       const s=rt.state
-      if(t.id==='picture' && rules.layered(s)){
+      if(!mural.active && t.id==='picture' && rules.layered(s)){
         const col=floor((a-l.x0)/l.brick),row=floor((b-l.y0)/l.brick)
         const cell=row*s.w+col
         if(col>=0 && col<s.w && rules.plan(s.index).depth[cell]>s.wave){
@@ -6180,12 +6818,18 @@ function startParcelGame(platform) {
     const id=hit(x,y)
     const fire=id && clicked===id && !inspection && (!heldAt || Date.now()-heldAt<longPress)
     cancel()
-    if(fire)rt.click(id)
+    if(fire){
+      if(mural.active)mural.press(id)
+      else if(id==='mural'){rt.write();mural.open()}
+      else rt.click(id)
+    }
     render()
   }
   function key(input) {
     cancel()
     const k=input.toLowerCase()
+    if(mural.active){mural.keyboard(k);render();return true}
+    if(!rt.mode && k==='c'){rt.write();mural.open();render();return true}
     if(k==='escape'){
       rt.click(rt.mode?'back':'options')
     } else if(rt.mode) {
@@ -6200,7 +6844,7 @@ function startParcelGame(platform) {
       else if(k==='z' && rt.mode==='stuck')rt.click('undo')
       else return false
     } else {
-      const id=({t:'daily',f:'speed',a:'album',n:'islands',l:'levels',d:'difficulty',p:rules.layered(rt.state)?'plan':'help',1:'lane0',2:'lane1',3:'lane2',4:'lane3',h:'hint',z:'undo',s:'shuffle',r:'confirm',m:'sound','?':'help'})[k]
+      const id=({t:'daily',f:'speed',a:'album',n:'islands',l:'levels',d:'difficulty',p:rules.layered(rt.state)?'plan':'help',1:'lane0',2:'lane1',3:'lane2',4:'lane3',5:'lane4',h:'hint',z:'undo',s:'shuffle',r:'confirm',m:'sound','?':'help'})[k]
       if(!id)return false
       rt.click(id)
     }
@@ -6212,8 +6856,8 @@ function startParcelGame(platform) {
     const dt=last?clamp((ms-last)/1000,0,.09):.016
     if(!hidden && l && dt>=(rt.mode && rt.mode!=='won' ? .032 : .013)) {
       last=ms
-      startInspection()
-      if(!inspection)rt.step(dt)
+      if(mural.active)mural.step(dt)
+      else {startInspection();if(!inspection)rt.step(dt)}
       render()
     }
     platform.onFrame(loop)
@@ -6221,7 +6865,7 @@ function startParcelGame(platform) {
   layout()
   platform.onFrame(loop)
   return {resize:layout,press,release,key,hover:(x,y)=>focused=hit(x,y),
-    cancel, hide:()=>{hidden=true;cancel();rt.write()},
+    cancel, hide:()=>{hidden=true;cancel();rt.write();mural.pause()},
     show:()=>{if(hidden){hidden=false;last=0;layout()}}}
 }
 if(typeof module!=='undefined')module.exports=startParcelGame
