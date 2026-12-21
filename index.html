@@ -5368,7 +5368,7 @@ const ParcelPanorama=(()=>{
     if(!copy)return null
     const need=s.queues[lane].slice(0,count(s,lane)).reduce((v,o)=>v+o.n,0)
     const remaining=copy.slots.reduce((v,o)=>v+(o&&o.ticket>=s.turn?o.n:0),0)
-    return {cells,need,load:need-remaining}
+    return {cells,need,load:need-remaining,after:copy.slots.map(o=>o?o.n:0)}
   }
   function stuck(s){
     if(!s.left||s.slots.some(o=>o && lowest(s,o.color)>=0))return false
@@ -5379,6 +5379,53 @@ const ParcelPanorama=(()=>{
     return s.queues.map((q,i)=>i)
       .filter(i=>s.queues[i].length && count(s,i)<=free)
       .sort((i,j)=>s.queues[i][0].id-s.queues[j][0].id)
+  }
+  // A waiting animal may need any of several colours to open a passage.
+  // Try the five legal taps, then favour clearing its whole load and leaving
+  // more places free. Never advise a move that immediately blocks the dock.
+  function assist(s,slot){
+    const animal=s.slots[slot]
+    if(!animal)return null
+    let best=null
+    for(const lane of lanes(s)){
+      const next=simulate(s,lane)
+      if(stuck(next))continue
+      const left=next.slots[slot]?.n||0
+      const freed=available(next)
+      if(left<animal.n && (!best || left<best.left || (left===best.left && freed>best.freed))){
+        best={lane,left,freed}
+      }
+    }
+    return best
+  }
+  // A courier can leave by any cleared passage to the bottom. Find a shortest
+  // walk, keeping only the turns in the route used by the renderer.
+  function passage(s,cell,rows=s.h){
+    if(!empty(s,cell))return []
+    const {w}=s
+    const todo=[cell],parent=new Map([[cell,-1]])
+    function visit(i,from){
+      if(!parent.has(i) && empty(s,i)){parent.set(i,from);todo.push(i)}
+    }
+    for(let k=0;k<todo.length;k++){
+      const i=todo[k],x=i%w
+      if(i>=(rows-1)*w){
+        let next=i,dir=w
+        const path=[i]
+        while(next!==cell){
+          const prev=parent.get(next)
+          if(next-dir!==prev && next!==i)path.push(next)
+          dir=next-prev;next=prev
+        }
+        if(cell!==i)path.push(cell)
+        return path.reverse()
+      }
+      visit(i+w,i)
+      if(x>0)visit(i-1,i)
+      if(x<w-1)visit(i+1,i)
+      if(i>=w)visit(i-w,i)
+    }
+    return []
   }
   function hint(s){
     const options=lanes(s)
@@ -5419,9 +5466,151 @@ const ParcelPanorama=(()=>{
     groups.forEach((g,k)=>s.queues[k%5].push(...g))
     for(const q of s.queues)if(reveal(q))s.reveals++
   }
-  return {routes,build,restore,empty,lowest,exposed,preview,step,dispatch,hint,stuck,available,count,sort,promote}
+  return {routes,build,restore,empty,lowest,exposed,preview,passage,assist,step,dispatch,hint,stuck,available,count,sort,promote}
 })()
 if(typeof module!=='undefined')module.exports=ParcelPanorama
+
+</script>
+<script>
+'use strict'
+
+// A station is a view of the current board or a completed route. Nothing
+// extra is stored, so undo and older saves also get the correct building.
+function createStations(p,art){
+  const {local,dot,rect,oval,poly,line,paw,spark,fade,grad}=p
+  const themes=[
+    ['橘猫','o','#ef7840','#ffcb63','#93dac9'],
+    ['海风','a','#198caf','#83e7e8','#95d9fe'],
+    ['甜点','r','#ea648c','#ffc2d6','#ffdeab'],
+    ['星空','p','#614ab0','#f9bd60','#565598'],
+    ['雪松','w','#25817f','#e5ffff','#96cdf4'],
+    ['花园','g','#dc5478','#f8cc70','#9ee3b0'],
+    ['玩具','b','#d65538','#5bc6ed','#ffe598'],
+    ['珊瑚','a','#437acf','#ff967f','#7ed8e4'],
+    ['火山','o','#b44835','#ffb042','#ffc593'],
+    ['云端','y','#c34d7b','#91dfff','#b4e5fd'],
+    ['极光','w','#415aaa','#53dfc5','#224882'],
+    ['彩虹','p','#9263d1','#ffb5b2','#93e2fb']
+  ]
+  const ink='#254552',paper='#fff9e8'
+  const name=i=>themes[i][0]+'驿站'
+  function next(share){
+    if(share<.1)return '搬到 10% 打好地基'
+    if(share<.5)return '搬到 50% 砌好墙'
+    if(share<.75)return '搬到 75% 盖好屋顶'
+    if(share<.9)return '搬到 90% 挂上招牌'
+    return share<1?'搬完就能开张':'驿站已开张'
+  }
+  function draw(i,x,y,z,share){
+    const [,animal,roof,trim,sky]=themes[i]
+    const night=i===3 || i===10,snow=i===4 || i===10
+    local(x,y,z,0,()=>{
+      rect(-84,-84,168,168,19,grad(-84,74,sky,night?'#91b1eb':'#fff8da'),ink,2)
+      if(night){
+        dot(-51,-53,15,'#fff0a4')
+        dot(-45,-59,14,sky)
+        for(const [a,b] of [[54,-64],[63,-28],[-16,-61],[-63,-21]])spark(a,b,4,paper)
+      }else{
+        dot(54,-53,18,'#ffed95')
+        for(const [a,b] of [[-50,-46],[49,-31]]){
+          rect(a-22,b,44,10,5,paper)
+          dot(a-6,b,9,paper);dot(a+6,b-4,11,paper)
+        }
+      }
+      if(i===11)for(const [j,tone] of ['#f97474','#ffc455','#f9ed89','#8bdfae','#75c2ff'].entries()){
+        line([-74,4,[-66,-57+j*5,8,-57+j*5],24,4],tone,5)
+      }
+      const grass=snow?'#f5ffff':i===7?'#ffe5a9':'#91d67e'
+      rect(-82,43,164,39,16,grass)
+      oval(0,57,65,10,night?'#44598150':'#3a784734')
+      for(const side of [-1,1]){
+        const a=side*63
+        line([a,21,a,54],ink,4)
+        if(snow){
+          poly([a,0,a+16,40,a-16,40],'#4b9994',ink,2)
+          poly([a,0,a+8,20,a-8,20],paper)
+        }else{
+          oval(a,21,13,23,'#59b18e',ink,2.3)
+          oval(a-4,13,5,9,'#a6e18e')
+        }
+      }
+      function roofShape(){
+        if(i%3===0){
+          poly([-59,-4,-42,-35,0,-53,42,-35,59,-4],roof,ink,3)
+          line([-46,-20,0,-40,46,-20],trim,4)
+        }else if(i%3===1){
+          poly([-58,-4,-53,-26,[-44,-50,0,-50],[44,-50,53,-26],58,-4],roof,ink,3)
+          line([-43,-19,[-36,-39,0,-39],[36,-39,43,-19]],trim,4)
+        }else{
+          rect(-49,-41,98,32,7,roof,ink,3)
+          for(let j=0;j<7;j++)rect(-56+j*16,-26,16,24,6,j%2?paper:trim,ink,1.8)
+        }
+        rect(-60,-10,120,10,4,trim,ink,2.5)
+      }
+      function entrance(){
+        rect(-14,11,28,40,7,'#38877f',ink,2.5)
+        rect(-9,16,18,13,3,'#bdedff',ink,2)
+        dot(7,37,2.5,'#fff0a1')
+        for(const a of [-32,32]){
+          rect(a-10,10,20,23,4,share===1?'#ffe677':'#bdeaff',ink,2.4)
+          line([a,11,a,32],ink,2);line([a-9,21,a+9,21],ink,2)
+          rect(a-13,31,26,5,2,roof,ink,2)
+        }
+      }
+      if(share<.75){
+        fade(.24,()=>{
+          rect(-48,-4,96,56,3,paper,ink,2)
+          entrance()
+          roofShape()
+        })
+      }
+      const base=Math.min(10,Math.ceil(share*100))
+      for(let j=0;j<base;j++)rect(-55+j*11,49,11,9,2,'#90b7b9',ink,1.8)
+      const bricks=Math.min(30,Math.ceil((share-.1)*75))
+      for(let j=0;j<bricks;j++){
+        const row=Math.floor(j/6),col=j%6,bx=-48+(row%2?5-col:col)*16
+        rect(bx,39-row*11,16,11,1.5,(row+col)%3?'#ffe9b0':'#ffdc97','#c48a59',1)
+      }
+      if(share>=.5){
+        rect(-48,-5,96,55,2,null,ink,2.5)
+        entrance()
+        rect(-18,48,36,8,3,paper,ink,2.2)
+        if(share<.75){
+          const c=p.ctx
+          c.save()
+          c.beginPath();c.rect(-63,-56,126*(share-.5)*4,60);c.clip()
+          roofShape();c.restore()
+        }else roofShape()
+      }
+      if(share===1){
+        line([26,-36,26,-67],ink,3)
+        poly([26,-66,52,-59,26,-51],'#ff8063',ink,2)
+        dot(26,-67,3,'#ffe485',ink,1.6)
+        spark(-64,-15,6,paper)
+        spark(63,1,6,paper)
+      }
+      if(share>=.9){
+        dot(0,-21,21,paper,ink,2.6)
+        local(0,-20,.51,0,()=>art.squareAnimal(animal,null,true))
+      }
+      if(share<.5){
+        local(0,30,.8,0,()=>art.squareAnimal(animal,null,true))
+      }
+      // Parcels on opening day, building supplies during construction.
+      for(const [a,b] of [[-60,45],[-40,45],[-50,30]]){
+        rect(a-9,b,18,15,2,share===1?'#ffbe57':'#ed9160',ink,1.8)
+        rect(a-2,b+1,4,6,0,paper)
+      }
+      if(share===1){
+        line([55,35,55,58],ink,4)
+        rect(39,21,29,20,7,roof,ink,2)
+        paw(53,31,.9,paper,-.16)
+      }
+    })
+  }
+  return {name,next,draw}
+}
+if(typeof module!=='undefined')module.exports=createStations
 
 </script>
 <script>
@@ -5430,12 +5619,13 @@ if(typeof module!=='undefined')module.exports=ParcelPanorama
 // The long-picture challenge runs on its own save slot, including its undo stack.
 function createMural(platform,p,art,levels,profile,button){
   const game=typeof module!=='undefined'?require('./panorama.js'):ParcelPanorama
-  const {rect,line,dot,label,local,fade}=p
+  const {rect,line,dot,label,local,fade,poly,paw,oval}=p
   const {colors,squareAnimal}=art
+  const stations=(typeof module!=='undefined'?require('./stations.js'):createStations)(p,art)
   const {min,max,floor,ceil}=Math
   const key='paw-mural-v1', ink='#193f4b', paper='#fffdf6', mint='#087659'
   let s=null,mode='',tip='',until=0,history=[],time=0,acc=0,offset=0,view=null
-  let aim=-1,guided=-1,boost=1,lit=[],latest=0,cache=null,lastIndex=-1,dirty=false
+  let aim=-1,guided=-1,boost=1,lit=[],cache=null,lastIndex=-1,dirty=false
   let finished=[],best={},active=false,lastSave=0,forecast=null
   function store(){
     try{
@@ -5455,7 +5645,7 @@ function createMural(platform,p,art,levels,profile,button){
   function tell(message,seconds=2){tip=message;until=time+seconds}
   function clear(){
     mode='';tip='';until=0;aim=-1;guided=-1;lit=[];acc=0
-    forecast=null;offset=remainingRows()
+    forecast=null;offset=remainingRows();restoreTruck()
   }
   function start(index){
     s=game.build(levels,index)
@@ -5466,7 +5656,14 @@ function createMural(platform,p,art,levels,profile,button){
   function open(){
     active=true
     if(!s)start(0)
-    else{clear();if(!s.left)mode='won';else if(game.stuck(s))mode='blocked';store()}
+    else{
+      clear()
+      if(!s.left){
+        if(!finished.includes(s.index) || !best[s.index] || best[s.index]>s.moves){finish();return}
+        mode='won'
+      }else if(game.stuck(s))mode='blocked'
+      store()
+    }
   }
   function close(){active=false;mode='';store()}
   function sound(name){if(profile.sound)platform.sound(name)}
@@ -5482,14 +5679,16 @@ function createMural(platform,p,art,levels,profile,button){
     if(mode==='top')mode=''
     store()
   }
-  try{
-    const saved=JSON.parse(platform.read(key)||'null')
-    if(saved && saved.s && game.routes[saved.s.index] && saved.s.queues.length===5){
-      s=game.restore(saved.s);history=(saved.history||[]).map(game.restore);finished=saved.finished||[]
-      best=saved.best||{};boost=saved.boost===2?2:1
-      if(saved.active)open()
-    }
-  }catch(e){s=null;active=false}
+  function restoreSave(){
+    try{
+      const saved=JSON.parse(platform.read(key)||'null')
+      if(saved && saved.s && game.routes[saved.s.index] && saved.s.queues.length===5){
+        s=game.restore(saved.s);history=(saved.history||[]).map(game.restore);finished=saved.finished||[]
+        best=saved.best||{};boost=saved.boost===2?2:1
+        if(saved.active)open()
+      }
+    }catch(e){s=null;active=false}
+  }
   // Anchor to the lowest incomplete row. A hole or an empty row higher up
   // must never pull the picture away from a brick left at the bottom.
   function remainingRows(){
@@ -5501,37 +5700,115 @@ function createMural(platform,p,art,levels,profile,button){
   function moving(){
     return s.slots.some(o=>o && game.lowest(s,o.color)>=0)
   }
+  // The board and the undo snapshot own the actual load. On screen a small
+  // team carries each batch, so a player can still tap while the truck fills.
+  const capacity=36,waitingSlots=new Set()
+  let cargo=[],departed=null,packet=null,focus=-1,delivered=0
+  function restoreTruck(){
+    const n=s.total-s.left
+    delivered=n
+    cargo=s.cargo?.length===n%capacity?s.cargo.slice():Array(n%capacity).fill(null)
+    departed=null;packet=null;lit=[];focus=-1
+    waitingSlots.clear()
+  }
+  function depart(){
+    if(profile.motion)departed={t:time,cargo}
+    cargo=[]
+    if(s.left)sound('clear')
+  }
+  function receive(pack){
+    for(let j=0;j<pack.n;j++)cargo.push(pack.color)
+    delivered+=pack.n
+    if(cargo.length===capacity)depart()
+  }
+  function sendBatch(){
+    if(!packet)return
+    if(profile.motion){
+      const route=game.passage(s,packet.cell,offset)
+      lit.push({...packet,route,t:time,offset,duration:.44/boost})
+    }else receive(packet)
+    packet=null
+  }
+  function collect(event){
+    const {cell,color,slot}=event
+    if(waitingSlots.delete(slot))tell('缺口打开了，'+colors[color][4]+'接着搬！',1.45)
+    if(packet && packet.slot!==slot)sendBatch()
+    if(!packet)packet={cell,color,slot,n:0}
+    packet.n++
+    // Old saves have the exact count but no colour history for earlier bricks.
+    if(!s.cargo)s.cargo=cargo.slice()
+    s.cargo.push(color)
+    if(s.cargo.length===capacity)s.cargo=[]
+    if(packet.n===5 || !s.slots[slot] || !s.cargo.length)sendBatch()
+  }
+  function arrive(){
+    while(lit.length && time-lit[0].t>=lit[0].duration)receive(lit.shift())
+    if(departed && time-departed.t>.38)departed=null
+  }
   function step(dt){
+    if(mode){until-=dt;return}
     time+=dt
-    if(mode)return
-    if(!s.left){finish();return}
+    arrive()
+    if(!s.left){
+      // Let the last courier board, even when the final load is a partial one.
+      if(lit.length || departed)return
+      if(cargo.length)depart()
+      if(!departed)finish()
+      return
+    }
     const speed=boost*(profile.motion?42:70)
     acc=min(acc+dt*speed,8)
     while(acc>=1){
       acc--
       const event=game.step(s)
       if(!event){acc=0;break}
-      if(profile.motion)lit.push({...event,t:time,offset})
-      latest=time
+      collect(event)
       dirty=true
-      if(!s.left){finish();return}
+      if(!s.left)break
     }
-    lit=lit.filter(v=>time-v.t<.27)
-    // Advance once per cascade, in whole rows. No zoom or camera tween.
-    if(dirty && !moving())offset=remainingRows()
-    if(game.stuck(s)){mode='blocked';sound('oops');store()}
-    if(dirty && (time-lastSave>.65 || time-latest>.08))store()
+    const busy=moving()
+    if(!busy)sendBatch()
+    const settled=!busy && !lit.length
+    if(settled)offset=remainingRows()
+    if(!s.left && settled && !profile.motion){finish();return}
+    if(settled && game.stuck(s)){mode='blocked';sound('oops');store()}
+    if(dirty && (settled || (busy && time-lastSave>.65)))store()
+  }
+  function helpPassenger(slot){
+    const animal=s.slots[slot]
+    if(!animal)return
+    if(moving()){tell('等这趟搬完，再点它找帮手',1);return}
+    const help=game.assist(s,slot)
+    focus=slot;aim=help?help.lane:game.hint(s)
+    tip='';until=0
+    if(aim<0)tell('没有合适的空位了，可以撤回一步')
+    sound('hint')
+  }
+  function helpText(plan){
+    const o=s.slots[focus],left=plan.after[focus],name=colors[o.color][4]
+    if(left===o.n)return '暂时帮不到'+name+'，先点绿框开路'
+    return '点第 '+(aim+1)+' 列，'+name+'能再搬 '+(o.n-left)+' 块'+(left?'':'，腾出空位')
   }
   function press(id){
+    if(!mode && !s.left && id!=='undo' && id!=='exit')return
+    if(id.startsWith('wait')){helpPassenger(+id.slice(4));return}
     if(id==='exit'){close();return}
-    if(id==='back'){mode=!s.left?'won':game.stuck(s)?'blocked':'';return}
+    if(id==='back'){
+      mode=mode==='visit'?'map':!s.left?'won':game.stuck(s)?'blocked':''
+      tip='';until=0;return
+    }
     if(id==='speed'){boost=boost===1?2:1;store();return}
     if(id==='map'||id==='help'||id==='reset'){tip='';until=0;mode=id;return}
     if(id==='restart'){start(s.index);return}
     if(id==='next'){start((s.index+1)%game.routes.length);return}
+    if(id==='replay'){
+      if(s.left && s.moves){mode='switch';return}
+      start(pending);return
+    }
     if(id.startsWith('choose')){
       const i=+id.slice(6)
-      if(i && !finished.includes(i-1) && !finished.includes(i)){tell('先搬完上一幅长图');return}
+      if(finished.includes(i)){pending=i;mode='visit';return}
+      if(i && !finished.includes(i-1)){tell('先搬完上一幅长图');return}
       if(i===s.index){mode=s.left?(game.stuck(s)?'blocked':''):'won';return}
       if(s.left && s.moves){pending=i;mode='switch';return}
       start(i);return
@@ -5542,6 +5819,7 @@ function createMural(platform,p,art,levels,profile,button){
       s={...history.pop(),board:s.board}
       clear();store();sound('undo');return
     }
+    if(id==='sort' || id==='hint' || id==='top')focus=-1
     if(id==='top'){mode=mode==='top'?'':'top';tip='';until=0;return}
     if(id==='sort'){
       remember();game.sort(s);mode='';aim=game.hint(s)
@@ -5549,7 +5827,7 @@ function createMural(platform,p,art,levels,profile,button){
       store();return
     }
     if(id==='hint'){
-      aim=game.hint(s)
+      mode='';aim=game.hint(s)
       tell(aim<0?'先等一格空出来':explanation(aim,suggestion(aim)))
       return
     }
@@ -5574,8 +5852,12 @@ function createMural(platform,p,art,levels,profile,button){
     remember()
     const reveals=s.reveals,link=q[0].link
     const waiting=game.lowest(s,q[0].color)<0 && !link
+    for(let j=0;j<s.slots.length;j++){
+      const o=s.slots[j]
+      if(o && game.lowest(s,o.color)<0)waitingSlots.add(j)
+    }
     game.dispatch(s,i)
-    aim=-1;guided=-1;tip='';until=0
+    focus=-1;aim=-1;guided=-1;tip='';until=0
     if(link)tell('连锁一起出发，占两个空位',1.2)
     else if(waiting)tell('同色砖还没露出，缺口打开后会自动搬')
     else if(s.reveals>reveals)tell('问号揭开了，是'+colors[q[0].color][4]+'！',1.25)
@@ -5631,7 +5913,7 @@ function createMural(platform,p,art,levels,profile,button){
     })
   }
   function drawQueue(front,bestLane){
-    const rows=[front,front+72,front+127,front+182]
+    const rows=[front,front+72,front+125,front+178]
     for(let i=0;i<5;i++){
       const x=(i-2)*78,q=s.queues[i]
       const selected=bestLane===i
@@ -5783,47 +6065,143 @@ function createMural(platform,p,art,levels,profile,button){
     button('picture',0,(bottom+top)/2,width,height,()=>{})
     // Clipping only affects drawing. The whole connected route still counts.
     const above=cells.filter(i=>base+floor(i/s.w)*d<top-.001).length
-    if(above)label('↑  画面上方还有 '+above+' 块可搬',0,bottom+21,16,mint)
-    view={d,x0,bottom}
+    view={d,x0,bottom,above}
+  }
+  function drawTruck(x,y,load){
+    local(x,y,1,0,()=>{
+      const rim='#19434b'
+      oval(0,21,81,4,'#1a493f27')
+      rect(-76,5,149,10,4,rim)
+      rect(-76,-17,96,27,4,'#357672',rim,2)
+      rect(-72,-14,88,19,2,'#184b50')
+      for(let i=0;i<load.length;i++){
+        const bx=-70+i%12*7,by=0-floor(i/12)*7
+        const tones=load[i]?colors[load[i]]:['#fff9e9','#ffc55a','#e49835']
+        rect(bx,by,6.6,6.5,1,tones[1])
+        rect(bx,by,6.3,1.1,.4,tones[0])
+      }
+      rect(-77,4,99,6,2,'#72c9ab',rim,1.5)
+      rect(-77,2,4,6,1,'#fd8556')
+      poly([23,10,23,-19,[23,-23,28,-23],50,-23,[55,-23,57,-19],65,-4,73,-2,[77,-1,77,4],77,10], '#ffb442',rim,2.2)
+      poly([47,-18,53,-18,60,-5,47,-5], '#c0f3ff',rim,1.6)
+      rect(28,-18,15,13,3,'#dbfffa',rim,1.6)
+      rect(28,-1,8,2,1,'#895018')
+      rect(70,1,7,5,1,'#fff5c8')
+      rect(70,8,10,5,2,rim)
+      paw(44,3,.64,rim,-.22)
+      for(const wx of [-58,-37,56]){
+        dot(wx,13,9.6,rim)
+        dot(wx,13,5.4,'#e1eee4')
+        dot(wx,13,2.5,'#56807b')
+      }
+    })
+  }
+  function delivery(dock,holding){
+    const y=dock-62
+    rect(-189,y+18,378,5,2,'#a8cdbb')
+    for(const side of [-1,1])for(let i=0;i<3;i++)rect(side*(108+i*28)-8,y+19,16,2,1,paper)
+    const leaving=departed?min(1,(time-departed.t)/.38):1
+    if(departed)fade(1-leaving,()=>drawTruck(142*leaving*leaving,y,departed.cargo))
+    const lastTrip=!s.left && delivered===s.total && !cargo.length
+    if(!lastTrip)fade(leaving,()=>drawTruck(-110*(1-leaving)**2,y,cargo))
+    if(view.above){
+      label('↑ 画面上方',-140,y-12,14,mint)
+      label('还有 '+view.above+' 块',-140,y+5,16,mint)
+    }else label(lastTrip?'末班车':'第 '+(floor(delivered/capacity)+1)+' 车',-139,y-1,17,ink)
+    if(!departed)label(cargo.length+' / '+capacity,139,y-1,18,ink)
+    if(!holding && profile.motion){
+      for(const v of lit){
+        const t=min(1,(time-v.t)/v.duration)
+        const points=[]
+        for(const c of v.route){
+          const gx=view.x0+(c%s.w+.5)*view.d
+          const gy=view.bottom+(floor(c/s.w)+.5-v.offset)*view.d
+          points.push([gx,max(98,gy)])
+        }
+        if(!points.length)continue
+        points.push([points[points.length-1][0],view.bottom+10],[-25,view.bottom+10],[-25,y-10])
+        let len=0
+        for(let i=1;i<points.length;i++){
+          const a=points[i-1],b=points[i]
+          len+=Math.hypot(b[0]-a[0],b[1]-a[1])
+        }
+        let distance=t*len
+        for(let i=1;i<points.length;i++){
+          const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1]
+          const size=Math.hypot(dx,dy)
+          if(!size)continue
+          if(distance>size){distance-=size;continue}
+          const x=a[0]+dx*distance/size,yy=a[1]+dy*distance/size
+          const stride=Math.sin(t*6*Math.PI)
+          const scale=min(.34,view.d/42)
+          local(x,yy-2*Math.abs(stride),scale,dx/size*.09,()=>{
+            for(const dir of [-1,1])oval(11*dir,29+stride*4*dir,7,5,'#4d3828')
+            squareAnimal(v.color,null,true)
+            for(let k=0;k<min(3,v.n);k++)
+              rect(-17,-36-k*9,34,10,2,colors[v.color][1],colors[v.color][3],2.5)
+          })
+          break
+        }
+      }
+    }
+  }
+  function waitingRow(dock,bestLane,plan){
+    let reserve=bestLane>=0 && plan?game.count(s,bestLane):0
+    const pair=reserve===2
+    for(let j=0;j<5;j++){
+      const x=(j-2)*76,o=s.slots[j],marked=!o && reserve>0
+      if(marked)reserve--
+      const gold=(marked && pair) || (o && (o.link||o.tail))
+      const active=o && game.lowest(s,o.color)>=0
+      const helpful=o && plan && plan.after[j]<o.n
+      const selected=o && (focus===j || helpful)
+      const accent=selected||active||(!pair && marked)
+      const bg=accent?'#dcf6d7':gold?'#fff0b7':o?'#fff4da':'#d3e7dd'
+      const edge=accent?mint:gold?'#bd651a':o?'#ac6d31':'#8ab1a0'
+      rect(x-33,dock-26,66,55,11,'#244e4122')
+      rect(x-33,dock-28,66,55,11,bg,edge,accent||gold?2.8:1.7)
+      if(o){
+        button('wait'+j,x,dock,65,53,()=>{
+          local(0,0,.77,0,()=>squareAnimal(o.color,o.n,true))
+          if(helpful || !active){
+            dot(23,-19,10,helpful?mint:'#ad5a22',paper,1.6)
+            if(helpful)line([19,-19,22,-16,27,-22],paper,2.2)
+            else {line([21,-22,21,-16],paper,2.2);line([25,-22,25,-16],paper,2.2)}
+          }
+        })
+      }else if(marked && pair)clasp(x,dock,1.05)
+      else if(marked)line([x,dock+9,x,dock-8,x-7,dock-1,x,dock-8,x+7,dock-1],mint,3)
+      else {line([x-7,dock,x+7,dock],'#8ab1a0',3);line([x,dock-7,x,dock+7],'#8ab1a0',3)}
+    }
   }
   function draw(l,hit,inspection){
     const {H}=l
-    const dock=H-405,front=H-291
+    const dock=H-393,front=H-281
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#e6f5ed')
     rect(l.left-1,dock+36,l.right*2+2,l.bottom-dock+4,0,'#fff8e9')
-    pill('exit','‹ 主线',-174,38,78,42)
-    pill('map','长图 '+(s.index+1)+' / 12',0,36,158,40,'#164955',paper,20)
-    pill('help','玩法',174,38,78,42)
-    label(game.routes[s.index][0]+'   ·   '+(s.total-s.left)+' / '+s.total+' 块',0,76,16,ink)
+    pill('exit','‹ 主线',-174,34,76,39)
+    pill('map',(s.index+1)+'  ·  '+game.routes[s.index][0]+'  ▾',0,24,202,34,'#164955',paper,19)
+    pill('help','玩法',174,34,76,39)
+    label((s.total-s.left)+' / '+s.total+' 块',0,58,16,ink)
     const busy=moving()
-    if(!mode && !busy && !inspection && aim<0 && guided<0 && s.moves<3)guided=game.hint(s)
+    const waiting=s.slots.some(Boolean)
+    if(!mode && !busy && !waiting && !inspection && aim<0 && guided<0 && s.moves<3)guided=game.hint(s)
     const bestLane=inspection?inspection.lane:mode||busy?-1:aim>=0?aim:guided
     const plan=inspection?inspection.plan:suggestion(bestLane)
-    drawBoard(98,dock-64,plan,!!inspection)
-    let reserved=bestLane>=0 && game.count(s,bestLane)===2 && plan?2:0
-    for(let j=0;j<5;j++){
-      const x=(j-2)*74,o=s.slots[j]
-      const marked=!o && reserved>0
-      if(marked)reserved--
-      const gold=marked || (o && (o.link||o.tail))
-      rect(x-33,dock-28,66,56,10,gold?'#ffefb2':o?'#fff4ce':'#f7fffb',gold?'#cb7215':'#648b87',gold?3:2.1)
-      if(o)local(x,dock,.78,0,()=>squareAnimal(o.color,o.n,true))
-      else if(marked)clasp(x,dock,1.05)
-      else label('空位',x,dock+1,16,'#60807c')
-    }
-    if(profile.motion)for(const v of lit.slice(-7)){
-      const t=min(1,(time-v.t)/.27)
-      const x=view.x0+(v.cell%s.w+.5)*view.d
-      const y=max(100,min(view.bottom,view.bottom+(floor(v.cell/s.w)+.5-v.offset)*view.d))
-      fade(1-t*.75,()=>rect(x*(1-t)+(v.slot-2)*74*t-5,y*(1-t)+dock*t-5-18*Math.sin(t*3.14),10,10,2,colors[v.color][1],paper,1.5))
-    }
+    drawBoard(78,dock-102,plan,!!inspection)
+    delivery(dock,!!inspection)
+    waitingRow(dock,bestLane,plan)
     const text=inspection?explanation(bestLane,plan):until>time?tip:mode==='top'?'点后排方块置顶，再点「置顶」取消':
-      busy?'沿同色砖上下左右连搬，遇到别色就停':
+      !s.left?'最后一车送往驿站啦！':
+      busy?'动物沿缺口搬同色砖，装满一车就发走':
+      focus>=0 && aim>=0 && plan && s.slots[focus]?helpText(plan):
       aim>=0?explanation(aim,plan):
-      !s.moves?'点绿框里的动物，从底部搬走白框里的砖':
+      waiting?'点等待的动物，看看哪一列能帮它开路':
+      !s.moves?'点绿框里的动物，把白框里的砖搬上车':
       s.moves===1?'缺口能拐弯，连在一起的同色砖也能搬':
-      s.moves===2?'金框里的两只一起出发，占两个空位':
-      game.available(s)<2?'空位不多了，先选缺口旁的颜色':'按住前排动物，预览能搬走的砖'
+      s.moves===2 && bestLane>=0 && game.count(s,bestLane)===2?'金框里的两只一起出发，占两个空位':
+      s.moves===2?'数字是还要搬的砖数，按住动物可预览':
+      s.moves===3?'点上方长图，看看你盖的驿站':'按住前排动物，预览能搬走的砖'
     label(text,0,dock+57,17,!inspection&&until>time?'#a04c19':mint)
     drawQueue(front,bestLane)
     const row=H-46
@@ -5842,14 +6220,14 @@ function createMural(platform,p,art,levels,profile,button){
     hit()
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#153847a6')
     const cy=l.H/2
-    const names={map:'长图挑战',help:'从底部出发，能拐弯',overview:game.routes[s.index][0],blocked:'车位堵住了',won:'整幅搬完啦！',reset:'重玩这幅长图？',switch:'切换长图？'}
-    const h=mode==='overview'?700:mode==='map'?560:mode==='help'?550:328
+    const names={map:'长图挑战',help:'从底部出发，能拐弯',overview:game.routes[s.index][0],blocked:'空位不够了',visit:stations.name(pending),won:stations.name(s.index)+'建好啦！',reset:'重玩这幅长图？',switch:'切换长图？'}
+    const h=mode==='overview'?700:mode==='map'?560:mode==='help'?610:mode==='won'?536:mode==='visit'?500:328
     const y=cy-h/2
     rect(-192,y,384,h,25,'#fff9e9',ink,3)
     label(names[mode],0,y+40,26,ink)
     const note=(txt,dy,size=17)=>label(txt,0,y+dy,size,ink)
     if(mode==='map'){
-      note('已完成 '+finished.length+' / '+game.routes.length+' 幅',77)
+      note('已完成 '+finished.length+' / '+game.routes.length+' 幅'+(finished.length?'    点 ✓ 回访驿站':''),77)
       game.routes.forEach(([name],k)=>{
         const x=(k%3-1)*112,yy=y+135+floor(k/3)*82
         const locked=k&&!finished.includes(k-1)&&!finished.includes(k)
@@ -5863,28 +6241,56 @@ function createMural(platform,p,art,levels,profile,button){
       else if(s.left)pill('reset','重玩本图',0,y+453,172,38,'#ffdc89')
       else note('逐幅解锁，长图和主线分别保存',457,16)
     }else if(mode==='overview'){
-      const d=min(310/s.w,502/s.h),w=d*s.w
-      p.ctx.drawImage(cache,-w/2,y+73,w,s.h*d)
-      const yy=y+73+d*remainingRows()
-      line([-w/2-9,yy,w/2+9,yy],'#fff',5)
-      line([-w/2-9,yy,w/2+9,yy],mint,2.5)
-      note('共 '+s.h+' 行，绿线是当前进度',605,16)
+      const d=min(161/s.w,499/s.h),w=d*s.w,ph=d*s.h
+      const x=-91,top=y+327-ph/2
+      rect(x-w/2-4,top-4,w+8,ph+8,6,ink)
+      p.ctx.drawImage(cache,x-w/2,top,w,ph)
+      const yy=top+d*remainingRows()
+      line([x-w/2-6,yy,x+w/2+6,yy],paper,6)
+      line([x-w/2-6,yy,x+w/2+6,yy],mint,3)
+      dot(x+w/2+6,yy,4,mint,paper,1.6)
+      const share=(s.total-s.left)/s.total
+      const right=(txt,dy,size=17,color=ink)=>label(txt,90,y+dy,size,color)
+      right(stations.name(s.index),122,21)
+      stations.draw(s.index,90,y+237,.98,share)
+      right('建造进度 '+floor(share*100)+'%',355,18,mint)
+      rect(19,y+378,142,10,5,'#d1e4d9')
+      if(share)rect(19,y+378,max(3,share*142),10,5,mint)
+      right((s.total-s.left)+' / '+s.total+' 块',413,16)
+      right(stations.next(share),469,16,mint)
+      right('每车最多装 '+capacity+' 块',502,16)
+      note('共 '+s.h+' 行，绿线标出当前底排',608,16)
     }else if(mode==='help'){
-      const info=[['从底部打开缺口','沿上下左右相连的同色砖拐弯，斜角不通。'],['按住预览，轻点派出','数字是还要搬的块数，白框标出能搬的砖。'],['没装满会等在车位','同色砖从缺口露出，就会自动接着搬。'],['金链和问号','金框里的两只占两格，问号到前排揭开。'],['底排清空后，整幅图再推进','沿缺口连到画面上方的砖也能搬。']]
+      const info=[
+        ['先看底部，再看颜色','缺口能拐弯，沿上下左右搬同色砖，斜角不通。'],
+        ['按住预览，轻点派出','白框圈出能搬的砖，数字是还需搬的块数。'],
+        ['点等候的动物找帮手','绿框提示能开路的队伍，路通了就自动接着搬。'],
+        ['金链和问号','金框里的两只一起占两格，问号到前排揭开。'],
+        ['底排清空后，整幅图再推进','沿缺口连到画面上方的砖也能搬。'],
+        ['装满 '+capacity+' 块发车，搬完建成驿站','点长图看进度，在选关页点 ✓ 回访驿站。']
+      ]
       info.forEach(([a,b],j)=>{
-        label(a,-155,y+95+j*76,20,mint,null,null,900,'left')
-        label(b,-155,y+124+j*76,16,ink,null,null,700,'left')
+        label(a,-166,y+92+j*75,19,mint,null,null,900,'left')
+        label(b,-166,y+120+j*75,15.5,ink,null,null,700,'left')
       })
+    }else if(mode==='visit'){
+      stations.draw(pending,0,y+181,1.45,1)
+      note(game.routes[pending][0]+'   ·   最佳 '+(best[pending]||'—')+' 步',326,19)
+      pill('replay','重玩这幅',0,y+387,222,49,'#ffdc89')
+      pill('back','返回选关',0,y+450,222,49,'#95e5bd')
+      return
     }else if(mode==='won'){
-      note('搬完 '+s.total+' 块砖，用了 '+s.moves+' 步',101,20)
-      note('连锁 '+s.links+' 次    揭开 '+s.reveals+' 组问号',144)
-      note('本图最佳 '+best[s.index]+' 步',180)
-      pill(s.index===11?'map':'next',s.index===11?'查看全部长图':'下一幅',0,y+231,230,50,'#91e0b2')
-      pill('exit','回主线',-78,y+287,132,40)
-      pill('restart','再玩一次',78,y+287,132,40)
+      stations.draw(s.index,0,y+173,1.36,1)
+      note('搬完 '+s.total+' 块，共送出 '+ceil(s.total/capacity)+' 车',308,19)
+      note('连锁 '+s.links+' 次    揭开 '+s.reveals+' 组问号',344)
+      note('本次 '+s.moves+' 步    最佳 '+best[s.index]+' 步',376)
+      const last=s.index===game.routes.length-1
+      pill(last?'map':'next',last?'查看全部驿站':'下一幅',0,y+432,230,50,'#91e0b2')
+      pill('exit','回主线',-78,y+490,132,42)
+      pill('restart','再玩一次',78,y+490,132,42)
       return
     }else if(mode==='blocked'){
-      note('车上的动物都在等其他颜色。',99)
+      note('空位不够，动物还在等同色砖。',99)
       note('撤回后，选缺口旁露出的颜色。',135)
       pill('undo','撤回一步',0,y+205,230,54,'#91e0b2')
       pill('reset','重玩本图',-78,y+272,132,46)
@@ -5894,8 +6300,9 @@ function createMural(platform,p,art,levels,profile,button){
       note('当前长图的搬运进度会清空',117)
       pill(mode==='switch'?'switch':'restart','确定',0,y+198,220,50,'#ffce70')
     }
-    pill('back','继续搬砖',0,y+h-48,200,48,'#95e5bd')
+    pill('back',s.left?'继续搬砖':'返回结算',0,y+h-48,200,48,'#95e5bd')
   }
+  restoreSave()
   return {open,press,keyboard,step,draw,pause,canInspect,inspect,get active(){return active}}
 }
 if(typeof module!=='undefined')module.exports=createMural
