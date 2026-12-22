@@ -24,7 +24,7 @@
 </head>
 <body>
 <div id="safe"></div>
-<canvas id="game" tabindex="0" aria-label="爪爪快运。点前排的方块小动物，搬走同色砖。前两关可搬任意位置，从第三关开始先搬外层。数字键一到五派遣，C 长图挑战，N 新章节，L 选关，A 明信片，T 每日专列，F 切换速度，按住前排预览，H 提示，Z 撤回，D 选择难度，有计划按钮时按 P 查看，有重排按钮时按 S 重排，Esc 打开设置。">请用支持 Canvas 的浏览器打开游戏。</canvas>
+<canvas id="game" tabindex="0" aria-label="爪爪快运。点前排的方块小动物，搬走同色砖。前两关可搬任意位置，从第三关开始先搬外层。数字键一到五派遣，C 长图挑战，B 一屏小图，N 新章节，L 选关，A 明信片，T 每日专列，F 切换速度，按住前排预览，H 提示，Z 撤回，D 选择难度，有计划按钮时按 P 查看，有重排按钮时按 S 重排，Esc 打开设置。">请用支持 Canvas 的浏览器打开游戏。</canvas>
 <script>
 'use strict'
 
@@ -3401,7 +3401,7 @@ function createArtwork(p) {
   }
 
   // Small, still silhouettes keep the colour and the remaining load readable together.
-  function squareAnimal(key,number,compact=false) {
+  function squareAnimal(key,number,compact=false,large=false) {
     const stroke='#402923', paper='#fffdf2'
     const fill=key==='b'?'#a66b47':key==='r'?'#ff8680':colors[key][1]
     const signs=[-1,1]
@@ -3459,8 +3459,9 @@ function createArtwork(p) {
       }
     })
     if(number!=null){
-      rect(-18,compact?4:5,36,compact?22:20,7,paper)
-      label(number,0,16,compact?22:20,'#33231f')
+      if(large)rect(-20,3,40,23,6,paper)
+      else rect(-18,compact?4:5,36,compact?22:20,7,paper)
+      label(number,0,large?15:16,large?24:compact?22:20,'#33231f')
     }
   }
 
@@ -5158,6 +5159,203 @@ if(typeof module!=='undefined')module.exports=parcelAudio
 <script>
 'use strict'
 
+// Original one-screen pixel pictures, ordered from simple to layered.
+const ParcelPosters=[
+  ['踏浪小鸭',[
+    'aaaaaaaaaaaaaaaaaaaawwa',
+    'aaaaaaaaaaaaaaaaaaawwww',
+    'aawwaaaaaaabbbbbbawwwww',
+    'awwwwaaaaabyyyyyybaaaaa',
+    'wwwwwwaaabyywyyyyybaaaa',
+    'aaaaaaaaabyyyyyybybaaaa',
+    'aaaaaaaaabyyyyyybybaaaa',
+    'aaaaaaaaabyyyyyyybbbaaa',
+    'aaabaaaaabyyyyyyboooaaa',
+    'aaabybbbbbyyyyyyybbaaaa',
+    'aaabyyyyyyyyyyyyyybaaaa',
+    'aaaabyyybbbyyyyyyybaaaa',
+    'aaaabyyyyyybyyyyyybaaaa',
+    'wwwwwbybyyybyyyyybwwwww',
+    'wwwwwwbybbbyyyyybwwwwww',
+    'awwwwaabbbbbbbbbaaaaaaa',
+    'aaaaaaaaaaaaaaaaawwwwwa',
+    'aaaaaaawwwwwwaaaaaaaaaa',
+    'aaaaaaaaaaaaaaaaaaaaaaa'
+  ]],
+  ['草莓野餐',[
+    'yyyyyyyyyyyybbyyyyyyyyyyy',
+    'yyyyyyybbbybgbybbbyyywyyy',
+    'yyyyyyybggbbgbbggbyywwwyy',
+    'yyyyyyyybgggggggbyyyywyyy',
+    'yyywyybbgggbgbgggbbwyyyyy',
+    'yywwwbbbbbbrgrbbbbbbyyyyy',
+    'yyywbrwwrrrbbbrrrrrrbyyyy',
+    'yyyybrwrrrrrrrrrrryrbyyyy',
+    'yyyybrrrrrrrrrrrrrrrbyyyy',
+    'yyyybrryrrbrrrbrrryrbyyyy',
+    'yyyyybrrrrbrrrbrrrrbyyyyy',
+    'yyyyybrrrrrrbrrrrrrbyyyyy',
+    'yyyyyybryrrrrrrryrbyyyyyy',
+    'wrwwrwwbrrrrrrrrrbwwrwwrw',
+    'wrwwrwwwbrrryrrrbwwwrwwrw',
+    'wrwwrwwwwbrrrrrbwwwwrwwrw',
+    'rwrrwrrrrrbrrrbrrrrrwrrwr',
+    'wrwwrwwwwwwbbbwwwwwwrwwrw',
+    'rwrrwrrrrrrrrrrrrrrrwrrwr',
+    'wrwwrwwwwwwwwwwwwwwwrwwrw'
+  ]],
+  ['仙人掌花',[
+    'wwwwwwwwwwwwwrrwwwwwwwwww',
+    'wwwwwwwwwwwwrrrrwwwwwwwww',
+    'wwwwwwwwwwbrroorrwwwywwww',
+    'wwwwwwywbbggrrrrbwwyyywww',
+    'wwwwwwwbgggggrrggbwwywwww',
+    'wwwywwbgwggggwggwgbwwwwww',
+    'wwyyywbwggwgggggggbwwwwww',
+    'wwwywbggggggwggwgggbwwwww',
+    'wwwwwbgggbgggggbgggbwwwww',
+    'wwwwwbggrbrgbgrbrggbwwwww',
+    'wwwwwbggggggbggggggbwwwww',
+    'wwwwbbbbbbbbbbbbbbbbbwwww',
+    'wwwwbyyyyyyyyyyyyyyybwwww',
+    'wwwwbooooooooooooooobwwww',
+    'wwwwwbbbbbbbbbbbbbbbwwwww',
+    'ooooooboooooooooooboooooo',
+    'ooooooboyyywwwyyyoboooooo',
+    'ooooooobooowwwooobooooooo',
+    'yyyybbbbooooooooobbbbyyyy',
+    'ooooooobbbbbbbbbbbooooooo',
+    'ooooooooooooooooooooooooo'
+  ]],
+  ['海湾灯塔',[
+    'aaaaaaaaaabaaaaaaaaaaaaaaaa',
+    'aaaaaaaaabrbaaaaaaaaaaaaaaa',
+    'aawwaaaabrrrbbabaaaayyyaaaa',
+    'awwwwaabrrrrrbbaaaayyyyyaaa',
+    'wwwwwwabbbbbbbaaabybyyyyyaa',
+    'aaaaaaaabywybaaaaabyyyyyyaa',
+    'aaaaaaaabyyybaaaaayyyyyyyaa',
+    'aaaaaabbbbbbbbbaaaayyyyyaaa',
+    'aaaaaaabwwwwwbaaaaaaywwaaaa',
+    'aaaaaaabrwwwrbaaaaaawwwwaaa',
+    'aaaaaaabrrrrrbaaaaawwwwwwaa',
+    'aaaaaaabrrbrrbaaaaaaaaaaaaa',
+    'wwwwwwbwwwwwrrbwwwwwwwwwwww',
+    'aaaaggbwwbbbwwbggaaaaaaaaaa',
+    'aaagggbrwbbbwwbgggaaaaaaaaa',
+    'aaggggbrrbbbrrbggggaawwwwaa',
+    'agggggbbbbbbbbbgggggaaaaaaa',
+    'gbbbbbbbbbbbbbbbbbbbbaaaaaa',
+    'bbbbbbbbwwwwbbbbbbbbbaaawww',
+    'wwwwaaaaaaaaaaaawwwwaaaaaaa',
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  ]],
+  ['风中旅行',[
+    'pppppppppppbbbbbppppppppppp',
+    'pppppppppbbwwwwwbbppppppppp',
+    'ppppppppbrrwwwwwrrbpppypppp',
+    'pppppppbrrwwrrrwwrrbpyyyppp',
+    'wwpppppbrwwrrrrrwwrbppypppp',
+    'wwwpppbrwwrrrrrrrwwrbpppppp',
+    'wwwwppbrwwrrrrrrrwwrbpppppp',
+    'ppppppbrwwrrrrrrrwwrbpppppp',
+    'ppppppbrwwyyyyyyywwrbpppppp',
+    'pppypppbyyyyyyyyyyybpppwwpp',
+    'ppyyyppbryyyyyyyyyrbppwwwwp',
+    'pppyppppbwwrrrrrwwbppwwwwww',
+    'pppppppppbwwrrrwwbppppppppp',
+    'ppppwwppppbwwrwwbpppppppppp',
+    'pppwwwwppppbbbbbppppppppppp',
+    'ppwwwwwwpppbpppbppppppppppp',
+    'ppppppppppbbbbbbbppppgggggg',
+    'yyyyyyyyyybyyyyybyggggggggg',
+    'gggggyyyyyybooobygggggggggg',
+    'ggggggggyyybbbbbggggggggggg',
+    'ggggggggggggggggggggggggggg',
+    'ggggggggggggggggggggggggggg'
+  ]],
+  ['竹林团子',[
+    'gyygggggggggggggggggggggggbyg',
+    'gyyggggggggggggbgggggggggbbyg',
+    'gyyggggbbbgggggbbggbbbbbbgyyg',
+    'gyygggbbbbbggbbgggbbbbbgggyyg',
+    'gbbbbbbbbbbbbbbbbbbbbbbbggbbg',
+    'gyyggbbbbbbwwwwwwwbbbbbbggyyg',
+    'gyyggbbbbwwwwwwwwwwwbbbbggyyg',
+    'gyygggbbwwwwwwwwwwwwwbbgggyyg',
+    'gyygggbwwbbbwwwwwbbbwwbgggyyg',
+    'gyyggbwwbbbbbwwwbbbbbwwbggyyg',
+    'gyyggbwwbbbwbwwwbwbbbwwbgggbg',
+    'gbbggbwwbbbbbwwwbbbbbwwbggbbg',
+    'gyyggbwwbbbbbbbbbbbbbwwbbbyyg',
+    'gyyggbwrrrbbwwbwwbbrrrwbggyyg',
+    'gyygggbwwwwwwbwbwwwwwwbgggyyg',
+    'gyyggbbbwwwwwwwwwwwwwbggggyyg',
+    'gybbbgggbbbbwwwwwbbbbgggggyyg',
+    'yyyyyooobbbbbwwwbbbbboooyyyyy',
+    'yyyyoooobbbbbbbbbbbbbooooyyyy',
+    'yyyyyoooobbbooooobbbooooyyyyy',
+    'ooooooooooooooooooooooooooooo',
+    'ooooooooooooooooooooooooooooo'
+  ]],
+  ['月光火箭',[
+    'ppppppppppppppppppppppppppppppp',
+    'ppppyppppppppppbppppppppppppppp',
+    'ppyyppppwpwpppbrbpppppwpppppppp',
+    'ppyypppppwwwpbrrrbppppppppwpppp',
+    'pyyyppppppwpbrrrrrbppppppwwwppp',
+    'pyyyppppppppbrrrrrbpppppppwpppp',
+    'pyyyyppppppbwwwwwwwbppppppppppp',
+    'ppyyyypppppbwwbbbwwbpppppppppwp',
+    'ppyyyyyyyppbwbwaabwbppppppppppp',
+    'ppppyyyppppbwbwaabwbpppppwppppp',
+    'pwpppppppppbwbaaabwbppppppppppp',
+    'ppppppppppbrwwbbbwwrbppyppppppp',
+    'pppppypppbrrwwwwwwwrrbyyypppppp',
+    'ppppyyyppbrrwrrrrrwrrbpyppppppp',
+    'pppppyppbrrrwwwwwwwrrrbpppppppp',
+    'pwppppppbrrbbbbbbbbbrrbpppppppp',
+    'ppppppppbbbppbrrrbppbbbpppppwww',
+    'ppppppppppppbooyoobpppppppwwwww',
+    'wwwwppppwpppboyyyobppppppwwwwww',
+    'wwwwwppppppppboyobwwwpwwwwwwwww',
+    'wwwwwwwwwwpwwwbobwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwbwwwwwwwwwwwwwww',
+    'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww'
+  ]],
+  ['晚霞小鲸',[
+    'ppppppppppppppppppppppppppppppp',
+    'pppppppppppppppppppppppyyyppppp',
+    'ppppppppwwppppwwpppppyyyyyyyppp',
+    'pppwwppwpwwppwwpwppppyyyyyyyppp',
+    'ppwwwwppppwwwwppppppyyyyyyyyypp',
+    'pwwwwwwppppwwpppppppwwyyyyyyypp',
+    'pppppppppppwwppppppwwwwyyyyyypp',
+    'ppppppppppppppppppwwwwwwyyyyppp',
+    'prrprrpppbbbbbbppppppyyyyyyybpp',
+    'rrrrrrpbbaaaaaabbppppppbbypbabp',
+    'prrrrbbaawwaaaaaabbppppbabbaabp',
+    'pprrbaawaaaaaaaaaaabpppbaaaaabp',
+    'ppprbaaaaaaaaaaaaaaabpppbbaabpp',
+    'pppbaaaabaaaaaaaaaaaabpppbaabpp',
+    'pppbaaaabaaaaaaaaaaaaabbbaaabpp',
+    'pppbarraaaaaaaabbbbaaaaaaaabppp',
+    'wwwbaaaaaaaabbbbaaabaaaaaabwwww',
+    'wwwwbwwbbwwwbwaaabbwwwwbbbwwwww',
+    'aaaaabwwwwwwbbbbwwwwbbbaaaaaaaa',
+    'aaaaaabbbwwwwwwwwbbbaaaaaaaaaaa',
+    'wwwwaaaaabbbbbbbbaaaaaaaaawwwwa',
+    'aaaaaaaaaaaaaaaawwwwaaaaaaaaaaa',
+    'aaaaawwwwaaaaaaaaaaaawwwwaaaaaa',
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  ]],
+]
+if(typeof module!=='undefined')module.exports=ParcelPosters
+
+</script>
+<script>
+'use strict'
+
 // The original picture stays intact for the overview, undo and save data.
 const ParcelPanorama=(()=>{
   const routes=[
@@ -5174,7 +5372,14 @@ const ParcelPanorama=(()=>{
     ['极光之夜',69,66,67,71,35,39,38],
     ['彩虹环游',14,12,6,27,50,58,15,79]
   ]
+  const posters=typeof module!=='undefined'?require('./posters.js'):ParcelPosters
+  const small=index=>index>=routes.length
+  const title=index=>small(index)?posters[index-routes.length][0]:routes[index][0]
   function picture(levels,index){
+    if(small(index)){
+      const rows=posters[index-routes.length][1]
+      return {w:rows[0].length,h:rows.length,board:rows.join('').split('')}
+    }
     const route=routes[index],w=27+2*Math.floor(index/4)
     const board=[]
     // Each panel shares the same horizon. Bands of sky, ground and small
@@ -5276,7 +5481,7 @@ const ParcelPanorama=(()=>{
   }
   function build(levels,index){
     const {w,h,board}=picture(levels,index)
-    const total=board.length
+    const total=board.length,stage=index-routes.length
     const cleared=Array(h).fill(0)
     const work={w,h,board,left:total,cleared:cleared.slice()}
     const queues=Array.from({length:5},()=>[])
@@ -5284,7 +5489,7 @@ const ParcelPanorama=(()=>{
     // Derive the quantities with the very same paths the animals will take.
     while(work.left){
       const rim=exposed(work),id=orders.length
-      const limit=24+(id*7+index*5)%12
+      const limit=(stage>=0?18:24)+(id*7+index*5)%12
       const choices=Object.keys(rim).map(color=>{
         const path=route(work,color,limit)
         const y=Math.floor(path[0]/w)
@@ -5299,9 +5504,24 @@ const ParcelPanorama=(()=>{
     for(let j=0;j<orders.length;){
       const a=orders[j++],progress=j/orders.length
       const period=Math.max(4,9-Math.floor(index/2)-(progress>.55?2:0))
-      const linked=j<orders.length && (group===2||group%period===period-1)
-      const hidden=group>=5 && (group===5 || group%Math.max(3,7-Math.floor(index/3)-(progress>.5?2:0))===1)
-      const lane=(group*2+Math.floor(group/5)*2+index)%5
+      // The first small picture teaches clear entrances. Introduce the gold
+      // pair and the mystery cover separately before combining them.
+      const linked=j<orders.length && (stage<0?(group===2||group%period===period-1):
+        stage===1?group===7||group===15:stage>=3 && group%period===2)
+      const hidden=group>=5 && (stage<0?(group===5 || group%Math.max(3,7-Math.floor(index/3)-(progress>.5?2:0))===1):
+        stage>=2 && (group===5 || group%Math.max(3,9-stage-(progress>.5?2:0))===1))
+      const cycle=Math.floor(group/5)
+      let lane=stage<0?(group*2+cycle*2+index)%5:
+        (group*(1+(stage+cycle)%4)+cycle*3+stage)%5
+      if(stage>=0){
+        // Put consecutive loads behind one another to leave a choice of
+        // colours on the front row. The generated solution stays in order.
+        const choices=Array.from({length:5},(_,i)=>(lane+i)%5)
+        const lengths=queues.map(q=>q.length)
+        const repeat=choices.find(k=>queues[k][0]?.color===a.color && lengths[k]<2 && !linked)
+        const minLength=Math.min(...lengths)
+        lane=minLength===0 && repeat!=null?repeat:choices.find(k=>lengths[k]===minLength)
+      }
       const q=queues[lane]
       a.hidden=hidden && !!q.length
       if(linked){
@@ -5339,6 +5559,13 @@ const ParcelPanorama=(()=>{
     return true
   }
   function step(s){
+    if(s.pickups?.length){
+      const [slot,cell]=s.pickups.shift(),o=s.slots[slot]
+      if(!s.pickups.length)delete s.pickups
+      take(s,cell)
+      if(!--o.n)s.slots[slot]=null
+      return {slot,cell,color:o.color}
+    }
     let k=-1
     for(let i=0;i<s.slots.length;i++){
       const o=s.slots[i]
@@ -5354,7 +5581,7 @@ const ParcelPanorama=(()=>{
     return {cell,color,slot:k}
   }
   function fork(s){
-    return {...s,cleared:s.cleared.slice(),queues:s.queues.slice(),
+    return {...s,cleared:s.cleared.slice(),queues:s.queues.slice(),pickups:s.pickups?.slice(),
       slots:s.slots.map(o=>o&&{...o,path:o.path&&o.path.slice()})}
   }
   // Simulate a tap in isolation, including chained animals and older
@@ -5458,6 +5685,54 @@ const ParcelPanorama=(()=>{
     }
     return result
   }
+  // A reservation changes timing only. Keep the original colour order for
+  // animals sharing a colour. Independent entrances can work side by side.
+  // Every cell in the group must already touch a passage, or become exposed
+  // by an earlier cell in this very group. Never jump a wall to start a trip.
+  function openGroup(s,cells){
+    const w=s.w
+    for(let k=0;k<cells.length;k++){
+      const i=cells[k],x=i%w
+      const free=j=>empty(s,j) || (k>0 && cells.indexOf(j)>=0 && cells.indexOf(j)<k)
+      if(i<(s.h-1)*w && !free(i+w) && !free(i-w) && !(x && free(i-1)) && !(x<w-1 && free(i+1)))return false
+    }
+    return true
+  }
+  function convoy(s,rows,started=[]){
+    const work=fork(s)
+    // Couriers already walking keep their target when another lane is tapped.
+    for(const t of started)for(const _ of t.cells)step(work)
+    const todo=trips(work,rows)
+    if(!todo.length || todo.every(t=>t.ticket===todo[0].ticket))return todo
+    const done=[],last=new Map()
+    while(todo.length){
+      const seen=new Set()
+      let next=0,rank=Infinity
+      for(let k=0;k<todo.length;k++){
+        const t=todo[k]
+        if(seen.has(t.color))continue
+        seen.add(t.color)
+        const age=last.get(t.ticket)||0
+        if(age<rank && openGroup(work,t.cells)){
+          next=k;rank=age
+          if(age===0)break
+        }
+      }
+      const [t]=todo.splice(next,1)
+      // Plan the entrance before removing the rest of the group.
+      take(work,t.cell)
+      t.route=passage(work,t.cell,rows)
+      for(let k=1;k<t.cells.length;k++)take(work,t.cells[k])
+      done.push(t)
+      last.set(t.ticket,done.length)
+    }
+    // The save contains just the pickup order, never animation clocks. A
+    // preview, undo, reload or further dispatch consumes the same reservations.
+    for(const o of s.slots)if(o)delete o.path
+    s.pickups=[]
+    for(const t of [...started,...done])for(const i of t.cells)s.pickups.push([t.slot,i])
+    return done
+  }
   function hint(s){
     const options=lanes(s)
     if(!options.length)return -1
@@ -5497,7 +5772,7 @@ const ParcelPanorama=(()=>{
     groups.forEach((g,k)=>s.queues[k%5].push(...g))
     for(const q of s.queues)if(reveal(q))s.reveals++
   }
-  return {routes,build,restore,empty,lowest,exposed,preview,passage,trips,assist,step,dispatch,hint,stuck,available,count,sort,promote}
+  return {routes,posters,title,small,build,restore,empty,lowest,exposed,preview,passage,trips,convoy,assist,step,dispatch,hint,stuck,available,count,sort,promote}
 })()
 if(typeof module!=='undefined')module.exports=ParcelPanorama
 
@@ -5658,9 +5933,31 @@ function createMural(platform,p,art,levels,profile,button){
   let s=null,mode='',tip='',until=0,history=[],time=0,acc=0,offset=0,view=null
   let aim=-1,guided=-1,boost=1,cache=null,lastIndex=-1,dirty=false
   let finished=[],best={},active=false,lastSave=0,forecast=null
+  const firstSmall=game.routes.length
+  const tiny=()=>game.small(s.index)
+  const shelfKey=i=>game.small(i)?String(i):'long'
+  let shelf={},stars={}
+  const score=()=>1+Number(!s.assisted)+Number(!s.retried)
+  function switchTo(index){
+    const key=shelfKey(index)
+    if(key===shelfKey(s.index)){press('back');return}
+    shelf[shelfKey(s.index)]={s,history}
+    const saved=shelf[key]
+    delete shelf[key]
+    if(saved){s=saved.s;history=saved.history;open()}
+    else start(index)
+  }
+  function openLong(){
+    if(!active)open()
+    if(tiny())switchTo(0)
+  }
+  function openSmall(){
+    if(!active)open()
+    if(!tiny())switchTo(firstSmall)
+  }
   function store(){
     try{
-      platform.save(key,JSON.stringify({active,s,finished,history,boost,best}))
+      platform.save(key,JSON.stringify({active,s,finished,history,boost,best,stars,shelf}))
       dirty=false
       lastSave=time
     }catch(e){tell('存储空间不足，本次进度仅在打开时保留')}
@@ -5690,17 +5987,18 @@ function createMural(platform,p,art,levels,profile,button){
     else{
       clear()
       if(!s.left){
-        if(!finished.includes(s.index) || !best[s.index] || best[s.index]>s.moves){finish();return}
+        if(tiny()?!(stars[s.index]>=score()):!finished.includes(s.index) || !best[s.index] || best[s.index]>s.moves){finish();return}
         mode='won'
       }else if(game.stuck(s))mode='blocked'
       store()
     }
   }
   function close(){active=false;mode='';store()}
-  function sound(name){if(profile.sound)platform.sound(name)}
+  function sound(name,tone=0){if(profile.sound)platform.sound(name,tone)}
   function finish(){
     mode='won'
-    if(!finished.includes(s.index))finished.push(s.index)
+    if(tiny())stars[s.index]=max(stars[s.index]||0,score())
+    else if(!finished.includes(s.index))finished.push(s.index)
     best[s.index]=min(s.moves,best[s.index]||s.moves)
     sound('win')
     store()
@@ -5713,7 +6011,8 @@ function createMural(platform,p,art,levels,profile,button){
   function restoreSave(){
     try{
       const saved=JSON.parse(platform.read(key)||'null')
-      if(saved && saved.s && game.routes[saved.s.index] && saved.s.queues.length===5){
+      if(saved && saved.s && (game.routes[saved.s.index] || game.posters[saved.s.index-firstSmall]) && saved.s.queues.length===5){
+        shelf=saved.shelf||{};stars=saved.stars||{}
         s=game.restore(saved.s);history=(saved.history||[]).map(game.restore);finished=saved.finished||[]
         best=saved.best||{};boost=saved.boost===2?2:1
         if(saved.active)open()
@@ -5723,6 +6022,7 @@ function createMural(platform,p,art,levels,profile,button){
   // Anchor to the lowest incomplete row. A hole or an empty row higher up
   // must never pull the picture away from a brick left at the bottom.
   function remainingRows(){
+    if(tiny())return s.h
     const full=2**s.w-1
     let rows=s.h
     while(rows && s.cleared[rows-1]===full)rows--
@@ -5735,13 +6035,13 @@ function createMural(platform,p,art,levels,profile,button){
   // clock controls the trip from the queue to the dock, board and truck.
   const capacity=36,walk=.36,back=.39,hop=.18
   let clock=0,cargo=[],departed=null,delivered=0,focus=-1,follow=null
-  let outbound=[],incoming=[],joins=[],freed=[],chasing=null
+  let outbound=[],incoming=[],joins=[],freed=[],chasing=null,slides=[],warningCache=null
   const paused=new Set()
   function restoreTruck(){
     delivered=s.total-s.left
     cargo=s.cargo?.length===delivered%capacity?s.cargo.slice():Array(delivered%capacity).fill(null)
     departed=null;focus=-1;follow=null;chasing=null
-    outbound=[];incoming=[];joins=[];freed=[];clock=0
+    outbound=[];incoming=[];joins=[];freed=[];slides=[];warningCache=null;clock=0
     paused.clear()
     for(const o of s.slots)if(o && game.lowest(s,o.color)<0)paused.add(o.ticket)
   }
@@ -5767,23 +6067,26 @@ function createMural(platform,p,art,levels,profile,button){
     dirty=true
     return event
   }
-  function send(){
-    const trips=game.trips(s,offset)
-    // Long chains still resolve briskly. Stagger departures to show which
-    // opening each animal uses, without locking any of the other lanes.
-    const step=min(.135,2.45/trips.length)
-    const seen=new Set()
-    let at=clock
+  function send(resuming=false){
+    // Lock the feet already in motion. New arrivals can start beside them
+    // without redirecting a courier or changing an occupied slot mid-walk.
+    outbound=outbound.filter(t=>t.t<=clock)
+    const trips=resuming && s.pickups?.length?game.trips(s,offset):game.convoy(s,offset,outbound)
+    if(!trips.length)return
+    const gap=min(.126,2.48/trips.length)
+    let prev=outbound[outbound.length-1]
     for(const trip of trips){
-      if(!seen.has(trip.ticket)){
-        seen.add(trip.ticket)
-        const join=joins[trip.slot]
-        if(join)at=max(at,join.t+hop)
-        if(paused.has(trip.ticket) && outbound.length)at=max(at,outbound[outbound.length-1].pick)
-      }
-      trip.t=at;trip.pick=at+walk;trip.end=trip.pick+back
+      const join=joins[trip.slot]
+      const pace=prev && prev.ticket!==trip.ticket?min(gap,.063):gap
+      const joined=join?.ticket===trip.ticket?join.t+hop:clock
+      trip.t=max(clock,joined,prev?prev.t+pace:clock)
+      trip.pick=trip.t+walk
+      // Until the previous pickup the next courier stays in the open yard.
+      // The final segment can therefore never walk through a solid brick.
+      trip.gate=max(trip.t+walk*.56,prev?prev.pick:clock)
+      trip.end=trip.pick+back
       outbound.push(trip)
-      at+=step
+      prev=trip
     }
   }
   function updateTrips(){
@@ -5792,7 +6095,7 @@ function createMural(platform,p,art,levels,profile,button){
       const trip=incoming.shift()
       receive(trip.color,trip.cells.length)
     }
-    if(!outbound.length && moving())send()
+    if(!outbound.length && moving())send(true)
     for(const trip of outbound){
       if(clock<trip.t)break
       if(paused.delete(trip.ticket))tell('缺口打开了，'+colors[trip.color][4]+'接着搬！',1.35)
@@ -5800,7 +6103,7 @@ function createMural(platform,p,art,levels,profile,button){
     while(outbound.length && clock>=outbound[0].pick){
       const trip=outbound.shift()
       for(let k=0;k<trip.cells.length;k++)pickup()
-      if(!s.slots[trip.slot]){freed[trip.slot]=clock;sound('pop')}
+      if(!s.slots[trip.slot]){freed[trip.slot]=clock;sound('pop',trip.slot)}
       incoming.push(trip)
     }
   }
@@ -5839,7 +6142,10 @@ function createMural(platform,p,art,levels,profile,button){
   function helpPassenger(slot,second=false){
     const animal=s.slots[slot]
     if(!animal)return
-    if(moving()){tell('等这趟搬完，再点它找帮手',1);return}
+    if(moving()){
+      chasing={slot,ticket:animal.ticket}
+      tell('这趟结束后，自动帮它找开路的队伍',1.1);return
+    }
     const help=game.assist(s,slot)
     focus=slot;aim=help?help.lane:game.hint(s)
     follow=help && help.then!=null?help.then:null
@@ -5851,12 +6157,16 @@ function createMural(platform,p,art,levels,profile,button){
     const o=s.slots[focus],left=plan.after[focus],name=colors[o.color][4]
     if(follow!=null)return '帮'+name+'开路，先点第 '+(aim+1)+' 列，再点第 '+(follow+1)+' 列'
     if(left===o.n)return '暂时帮不到'+name+'，先点绿框开路'
-    return '点第 '+(aim+1)+' 列，'+name+'能再搬 '+(o.n-left)+' 块'+(left?'':'，腾出空位')
+    return '点第 '+(aim+1)+' 列，'+name+'能再搬 '+(o.n-left)+' 块'+(left?'，还差 '+left+' 块':'，腾出空位')
   }
   function press(id){
     if(!mode && !s.left && id!=='undo' && id!=='exit')return
     if(id.startsWith('wait')){helpPassenger(+id.slice(4));return}
     if(id==='exit'){close();return}
+    if(id==='album'){mode='album';tip='';until=0;return}
+    if(id==='long'){switchTo(0);return}
+    if(id.startsWith('small')){switchTo(firstSmall+Number(id.slice(5)));return}
+    if(id==='map' && tiny()){mode='album';tip='';until=0;return}
     if(id==='back'){
       mode=mode==='visit'?'map':!s.left?'won':game.stuck(s)?'blocked':''
       tip='';until=0;return
@@ -5864,7 +6174,13 @@ function createMural(platform,p,art,levels,profile,button){
     if(id==='speed'){boost=boost===1?2:1;store();return}
     if(id==='map'||id==='help'||id==='reset'){tip='';until=0;mode=id;return}
     if(id==='restart'){start(s.index);return}
-    if(id==='next'){start((s.index+1)%game.routes.length);return}
+    if(id==='next'){
+      if(tiny()){
+        if(s.index+1<firstSmall+game.posters.length)switchTo(s.index+1)
+        else mode='album'
+      }else start((s.index+1)%game.routes.length)
+      return
+    }
     if(id==='replay'){
       if(s.left && s.moves){mode='switch';return}
       start(pending);return
@@ -5880,22 +6196,25 @@ function createMural(platform,p,art,levels,profile,button){
     if(id==='switch'){start(pending);return}
     if(id==='undo'){
       if(!history.length){tell('还没有可以撤回的操作');return}
-      s={...history.pop(),board:s.board}
+      const penalty=tiny()?{retried:true,...(s.assisted?{assisted:true}:{})}:{}
+      s={...history.pop(),board:s.board,...penalty}
       clear();store();sound('undo');return
     }
     if(id==='sort' || id==='hint' || id==='top'){focus=-1;follow=null;chasing=null}
     if(id==='top'){mode=mode==='top'?'':'top';tip='';until=0;return}
     if(id==='sort'){
       remember();game.sort(s);mode='';aim=game.hint(s)
+      if(tiny())s.assisted=true
       tell('已按搬运顺序排列，连锁砖保持相连')
       store();return
     }
     if(id==='hint'){
       mode='';aim=game.hint(s)
+      if(tiny() && aim>=0){s.assisted=true;store()}
       tell(aim<0?'先等一格空出来':explanation(aim,suggestion(aim)))
       return
     }
-    if(id==='picture'){mode='overview';return}
+    if(id==='picture'){mode=tiny()?'stamp':'overview';return}
     if(!id.startsWith('tile'))return
     const [i,j]=id.slice(4).split('-').map(Number)
     const q=s.queues[i],a=q[j]
@@ -5904,7 +6223,10 @@ function createMural(platform,p,art,levels,profile,button){
       if(a.hidden){tell('问号砖到队首才揭开');return}
       if(j===0||(j===1&&a.tail)){mode='';return}
       remember()
-      if(game.promote(s,i,j)){mode='';aim=i;tell('已移到这一列最前面');store()}
+      if(game.promote(s,i,j)){
+        if(tiny())s.assisted=true
+        mode='';aim=i;tell('已移到这一列最前面');store()
+      }
       else history.pop()
       return
     }
@@ -5927,6 +6249,10 @@ function createMural(platform,p,art,levels,profile,button){
         freed[k]=null
       }
     }
+    if(profile.motion){
+      slides[i]={t:clock,uncover:s.reveals>reveals,head:q[0]}
+      if(moving())send()
+    }
     focus=-1;follow=null;aim=-1;guided=-1;tip='';until=0
     if(link)tell('连锁一起出发，占两个空位',1.2)
     else if(waiting)tell('同色砖还没露出，缺口打开后会自动搬')
@@ -5940,7 +6266,8 @@ function createMural(platform,p,art,levels,profile,button){
       if(mode==='won'||mode==='blocked'||!mode)close()
       else press('back')
     }else if(k==='enter'&&mode==='won')press('next')
-    else if(k==='z'&&s.left)press('undo')
+    else if(k==='z'&&s.left && (!mode||mode==='blocked'||mode==='top'))press('undo')
+    else if(k==='b')openSmall()
     else if(!mode){
       if(/^[1-5]$/.test(k))press('tile'+(+k-1)+'-0')
       else {
@@ -5979,14 +6306,25 @@ function createMural(platform,p,art,levels,profile,button){
       if(o.hidden){
         rect(-26,-26,52,54,9,'#586483','#2c3551',3)
         label('?',0,3,36,'#fff8dc')
-      }else squareAnimal(o.color,o.n,true)
+      }else squareAnimal(o.color,o.n,true,true)
     })
   }
-  function drawQueue(front,bestLane,warning){
+  function warnings(){
+    if(!warningCache || warningCache.board!==s || warningCache.left!==s.left ||
+        warningCache.moves!==s.moves || warningCache.heads.some((o,i)=>s.queues[i][0]!==o)){
+      const heads=s.queues.map(q=>q[0])
+      const flags=heads.map((o,i)=>!!o && !!game.preview(s,i)?.blocked)
+      warningCache={board:s,heads,left:s.left,moves:s.moves,flags}
+    }
+    return warningCache.flags
+  }
+  function drawQueue(front,bestLane,warning,risks){
     const rows=[front,front+72,front+125,front+178]
     for(let i=0;i<5;i++){
       const x=(i-2)*78,q=s.queues[i]
       const selected=bestLane===i
+      const slide=slides[i]
+      const t=slide && !selected && slide.head===q[0]?min(1,(clock-slide.t)/.19):1
       const paired=q[0] && q[0].link
       for(let j=0;j<4;j++){
         const o=q[j]
@@ -6005,7 +6343,14 @@ function createMural(platform,p,art,levels,profile,button){
             // Show both members when the pair straddles the preview limit.
             drawAnimal(o,-16,.49)
             drawAnimal(q[j+1],16,.49)
-          }else drawAnimal(o,0,j?.68:.91)
+          }else{
+            const flip=t<1 && slide.uncover && (!j || j===1 && paired)
+            const rise=(1-t)**2*(j?9:20)
+            local(0,rise,1,0,()=>{
+              if(flip)p.ctx.scale(max(.12,Math.abs(2*t-1)),1)
+              drawAnimal(flip && t<.5?{hidden:true}:o,0,j?.74:.94-.19*(1-t))
+            })
+          }
         })
         if(o.link && j){
           const cx=lastPair?x:x-24,cy=lastPair?y-19:y+27
@@ -6017,12 +6362,13 @@ function createMural(platform,p,art,levels,profile,button){
         // Both animals and the label share the same tap and hold target.
         rect(x-31,front+26,62,20,7,'#ffbf32','#88420e',1.8)
         clasp(x-17,front+36,.69)
-        label('连锁',x+8,front+37,15,'#592906')
+        label(game.available(s)<2?'需2格':'连锁',x+8,front+37,game.available(s)<2?13:15,'#592906')
         button('tile'+i+'-0',x,front+30,67,128,()=>{})
       }
-      if(selected){
-        dot(x-28,front-27,10,warning?'#af3124':mint,paper,1.8)
-        if(warning)label('!',x-28,front-26,17,paper)
+      if(selected || risks[i]){
+        const danger=risks[i] || (selected && warning)
+        dot(x-28,front-27,10,danger?'#b63429':mint,paper,1.8)
+        if(danger)label('!',x-28,front-26,17,paper)
         else line([x-32,front-27,x-29,front-24,x-24,front-30],paper,2.4)
       }
     }
@@ -6087,7 +6433,7 @@ function createMural(platform,p,art,levels,profile,button){
     const height=bottom-top
     const cells=plan?plan.cells:[]
     // The same viewport always has the same tile pitch, including previews.
-    const d=min(382/s.w,height/22)
+    const d=tiny()?min(392/s.w,height/s.h):min(382/s.w,height/22)
     const width=d*s.w,x0=-width/2
     const base=bottom-offset*d
     const c=p.ctx
@@ -6132,8 +6478,10 @@ function createMural(platform,p,art,levels,profile,button){
     }
     c.restore()
     const travel=(s.total-s.left)/s.total
-    rect(width/2+11,top,5,height,3,'#49888c42')
-    rect(width/2+10,bottom-max(9,height*travel),7,max(9,height*travel),4,mint)
+    if(!tiny()){
+      rect(width/2+11,top,5,height,3,'#49888c42')
+      rect(width/2+10,bottom-max(9,height*travel),7,max(9,height*travel),4,mint)
+    }
     button('picture',0,(bottom+top)/2,width,height,()=>{})
     // Clipping only affects drawing. The whole connected route still counts.
     const offscreen=i=>base+floor(i/s.w)*d<top-.001
@@ -6215,10 +6563,12 @@ function createMural(platform,p,art,levels,profile,button){
     const sx=(trip.slot-2)*76,edge=sx<0 || (!sx && track[0][0]<0)?-93:93
     const lane=view.bottom+(loaded?9:18)
     const gate=[track[0][0],lane]
-    const points=loaded?
-      [...track.reverse(),gate,[-26,lane],[-26,y-5]]:
-      [[sx,dock-14],[edge,dock-32],[edge,lane],gate,...track]
-    const t=min(1,max(0,loaded?(clock-trip.pick)/back:(clock-trip.t)/walk))
+    const inYard=clock<trip.gate
+    const points=loaded?[...track.reverse(),gate,[-26,lane],[-26,y-5]]:
+      inYard?[[sx,dock-14],[edge,dock-32],[edge,lane],gate]:[gate,...track]
+    const phase=loaded?(clock-trip.pick)/back:inYard?(clock-trip.t)/(trip.gate-trip.t):
+      (clock-trip.gate)/(trip.pick-trip.gate)
+    const t=min(1,max(0,phase))
     let length=0
     for(let i=1;i<points.length;i++){
       const a=points[i-1],b=points[i]
@@ -6289,7 +6639,12 @@ function createMural(platform,p,art,levels,profile,button){
       if(o){
         button('wait'+j,x,dock,65,53,()=>{
           if(!holding && joinProgress(j)<1)return
-          local(0,0,.77,0,()=>squareAnimal(o.color,o.n,true))
+          if(holding && helpful){
+            local(0,-11,.44,0,()=>squareAnimal(o.color,null,true))
+            label(plan.after[j]?'余 '+plan.after[j]:'搬完',0,14,16,plan.after[j]?'#9b4b17':mint)
+            return
+          }
+          local(0,0,.80,0,()=>squareAnimal(o.color,o.n,true,true))
           if(helpful || !active){
             dot(23,-19,10,helpful?mint:'#ad5a22',paper,1.6)
             if(helpful)line([19,-19,22,-16,27,-22],paper,2.2)
@@ -6321,33 +6676,51 @@ function createMural(platform,p,art,levels,profile,button){
     const dock=H-393,front=H-281
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#e6f5ed')
     rect(l.left-1,dock+36,l.right*2+2,l.bottom-dock+4,0,'#fff8e9')
-    pill('exit','‹ 主线',-174,34,76,39)
-    pill('map',(s.index+1)+'  ·  '+game.routes[s.index][0]+'  ▾',0,24,202,34,'#164955',paper,19)
-    pill('help','玩法',174,34,76,39)
-    label((s.total-s.left)+' / '+s.total+' 块',0,58,16,ink)
+    const short=tiny(),serial=short?s.index-firstSmall+1:s.index+1
+    pill('exit','‹ 主线',-176,34,74,40)
+    pill('map',serial+'  ·  '+game.title(s.index)+'  ▾',-24,25,190,36,'#164955',paper,19)
+    pill(short?'long':'album',short?'回长图':'一屏小图',128,34,88,40,'#ffdb78',ink,17)
+    pill('help','?',197,34,39,40,paper,ink,24)
+    label((s.total-s.left)+' / '+s.total+' 块',-24,58,16,ink)
     const busy=moving()
     const waiting=s.slots.some(Boolean)
     if(!mode && !busy && !waiting && !inspection && aim<0 && guided<0 && s.moves<3)guided=game.hint(s)
     const bestLane=inspection?inspection.lane:mode||busy?-1:aim>=0?aim:guided
     const plan=inspection?inspection.plan:suggestion(bestLane)
-    drawBoard(72,dock-108,plan,!!inspection)
+    let top=72
+    if(short){
+      const gap=max(0,dock-108-top-392*s.h/s.w)
+      if(gap>43 && s.left && !mode){
+        const caption=['先从底边开路','金框里的两只一起走','问号到前排才揭开','连锁和问号一起出现','用缺口打开吊篮','先给等候的队伍开路','连锁要留两个空位','收集最后一张小图']
+        const message=s.moves<3?caption[serial-1]:s.left<s.total*.15?'收尾了，看看还有哪些颜色':
+          s.left<s.total*.5?'长按前排，看看还能帮谁开路':'点图案查看原图和评星条件'
+        label(message,0,top+gap/2-5,18,mint)
+      }
+      top+=gap
+    }
+    drawBoard(top,dock-108,plan,!!inspection)
     delivery(dock,!!inspection)
     waitingRow(dock,bestLane,plan,!!inspection)
+    const free=game.available(s)
+    const risks=!busy && !mode && !inspection && free<=2?warnings():[]
+    const movingCount=busy?new Set(outbound.filter(t=>t.t<=clock).map(t=>t.ticket)).size:0
     const text=inspection?explanation(bestLane,plan):until>time?tip:mode==='top'?'点后排方块置顶，再点「置顶」取消':
-      !s.left?'最后一车送往驿站啦！':
-      busy?(game.available(s)?'还有空位，可以继续派动物':'等动物搬完，空位就会腾出来'):
+      !s.left?(short?'最后一车出发啦！':'最后一车送往驿站啦！'):
+      busy && movingCount>1?movingCount+' 队一起搬，'+(free?'还能派 '+free+' 只动物':'搬完自动腾出空位'):
+      busy?(free?'还有空位，可以继续派动物':'等动物搬完，空位就会腾出来'):
       focus>=0 && aim>=0 && plan && s.slots[focus]?helpText(plan):
       aim>=0?explanation(aim,plan):
-      game.available(s)===1?'只剩一格，按住前排看看谁能搬完':
+      risks.some(Boolean)?'红色感叹号会堵车，换一列开路':
+      free===1?'只剩一格，按住前排看看谁能搬完':
       waiting?'点等待的动物，看看哪一列能帮它开路':
       !s.moves?'点绿框里的动物，把白框里的砖搬上车':
       s.moves===1?'缺口能拐弯，连在一起的同色砖也能搬':
       s.moves===2 && bestLane>=0 && game.count(s,bestLane)===2?'金框里的两只一起出发，占两个空位':
       s.moves===2?'数字是还要搬的砖数，按住动物可预览':
-      s.moves===3?'点上方长图，看看你盖的驿站':'按住前排动物，预览能搬走的砖'
+      s.moves===3?(short?'点图案看星星条件，按住前排可免费预览':'点上方长图，看看你盖的驿站'):'按住前排动物，预览能搬走的砖'
     const joining=!inspection && profile.motion && s.slots.some((o,j)=>o && joinProgress(j)<1)
     if(!joining)label(text,0,dock+57,17,plan?.blocked?'#ac3229':!inspection&&until>time?'#a04c19':mint)
-    drawQueue(front,bestLane,plan?.blocked)
+    drawQueue(front,bestLane,plan?.blocked,risks)
     if(joining)flyToDock(dock,front)
     const row=H-46
     if(inspection){
@@ -6361,16 +6734,100 @@ function createMural(platform,p,art,levels,profile,button){
     pill('sort','排序',169,row,78,52)
     if(mode && mode!=='top')dialog(l,hit)
   }
+  // These thumbnails use the same original pixels as the playable boards.
+  const miniatures=[]
+  function stamp(index,x,y,w,h){
+    const id=index-firstSmall,rows=game.posters[id][1]
+    const scale=min(w/rows[0].length,h/rows.length)
+    const width=rows[0].length*scale,height=rows.length*scale
+    if(!miniatures[id]){
+      const art=platform.layer()
+      art.width=rows[0].length;art.height=rows.length
+      const pen=art.getContext('2d')
+      rows.forEach((row,j)=>{
+        for(let k=0;k<row.length;k++){
+          pen.fillStyle=colors[row[k]][1];pen.fillRect(k,j,1,1)
+        }
+      })
+      miniatures[id]=art
+    }
+    const c=p.ctx
+    c.save();c.imageSmoothingEnabled=false
+    rect(x-width/2-2,y-height/2-2,width+4,height+4,3,ink)
+    c.drawImage(miniatures[id],x-width/2,y-height/2,width,height)
+    c.restore()
+  }
+  function rating(x,y,r,value){
+    for(let k=-1;k<=1;k++){
+      const vertices=[],earned=value>k+1
+      for(let j=0;j<10;j++){
+        const angle=(j*.2-.5)*Math.PI,size=j%2?r*.54:r
+        vertices.push(x+k*r*2.6+Math.cos(angle)*size,y+Math.sin(angle)*size)
+      }
+      poly(vertices,earned?'#ffd055':'#e2e4db',earned?'#9d5211':'#919b91',r*.15)
+    }
+  }
+  function collection(y){
+    const count=Object.values(stars).reduce((sum,n)=>sum+n,0)
+    label('共收集 '+count+' / '+game.posters.length*3+' 颗星，进度分别保存',0,y+77,16,mint)
+    game.posters.forEach(([name],j)=>{
+      const index=firstSmall+j,here=s.index===index
+      const board=here?s:shelf[String(index)]?.s
+      const progress=board && board.left && board.moves?floor(100*(board.total-board.left)/board.total):null
+      const value=stars[index]||0
+      button('small'+j,(j%2?1:-1)*89,y+149+floor(j/2)*112,168,101,()=>{
+        rect(-84,-49,168,100,13,here?'#cdf4de':'#fffdf7',here?mint:'#ded8bf',here?2.6:1.7)
+        stamp(index,-43,-1,68,62)
+        label(name,38,-22,17,ink)
+        rating(38,3,10,value)
+        const status=progress===0?'已派 '+board.moves+' 次':progress?'继续 '+progress+'%':value?'已完成':'第 '+(j+1)+' 关'
+        label(status,38,26,15,progress!=null?mint:'#7d6553')
+      })
+    })
+    label('通关、不撤回、不用提示或调队各得一星',0,y+570,16,ink)
+    label('点等候的动物找帮手、长按预览都免费',0,y+596,15,mint)
+    const next=game.posters.findIndex((_,j)=>!stars[firstSmall+j])
+    pill(tiny()?'long':'back','回长图',-86,y+651,145,50,paper)
+    if(tiny())pill('back','回到小图',86,y+651,145,50,'#95e5bd')
+    else pill('small'+max(0,next),'玩第 '+(max(0,next)+1)+' 关',86,y+651,145,50,'#95e5bd')
+  }
+  function smallResult(y,won){
+    const value=score()
+    stamp(s.index,0,y+172,238,188)
+    if(won)rating(0,y+305,24,value)
+    else label('已搬 '+(s.total-s.left)+' / '+s.total+' 块',0,y+305,20,mint)
+    const goals=[['搬完这幅小图',!s.left],['没有使用撤回',!s.retried],['不用提示、置顶或排序',!s.assisted]]
+    goals.forEach(([name,ok],j)=>{
+      label(name,-133,y+362+j*38,18,ink,null,null,800,'left')
+      label(ok?(won?'★':'✓'):won?'—':j?'已错过':'进行中',115,y+362+j*38,ok?24:16,ok?'#af650c':'#887467')
+    })
+    if(won){
+      const last=s.index===firstSmall+game.posters.length-1
+      pill(last?'album':'next',last?'查看全部小图':'下一幅小图',0,y+504,264,52,'#95e5bd')
+      pill('album','选小图',-77,y+567,136,45)
+      pill('restart','再玩一次',77,y+567,136,45,'#ffdc89')
+    }else{
+      label('预览和找帮手不扣星',0,y+479,16,mint)
+      pill('reset','重玩',-90,y+553,120,50,'#ffdc89')
+      pill('back','继续搬砖',70,y+553,166,50,'#95e5bd')
+    }
+  }
   function dialog(l,hit){
     hit()
     rect(l.left-1,l.top-1,l.right*2+2,l.bottom-l.top+2,0,'#153847a6')
     const cy=l.H/2
-    const names={map:'长图挑战',help:'从底部出发，能拐弯',overview:game.routes[s.index][0],blocked:'空位不够了',visit:stations.name(pending),won:stations.name(s.index)+'建好啦！',reset:'重玩这幅长图？',switch:'切换长图？'}
-    const h=mode==='overview'?700:mode==='map'?560:mode==='help'?610:mode==='won'?536:mode==='visit'?500:328
+    const short=tiny()
+    const names={map:'长图挑战',help:'从底部出发，能拐弯',overview:game.title(s.index),blocked:'空位不够了',
+      album:'一屏小图',stamp:game.title(s.index),visit:stations.name(pending),
+      won:short?game.title(s.index)+'完成啦！':stations.name(s.index)+'建好啦！',reset:short?'重玩这幅小图？':'重玩这幅长图？',switch:'切换长图？'}
+    const h=mode==='album'?705:mode==='stamp'||(short && mode==='won')?625:
+      mode==='overview'?700:mode==='map'?560:mode==='help'?610:mode==='won'?536:mode==='visit'?500:328
     const y=cy-h/2
     rect(-192,y,384,h,25,'#fff9e9',ink,3)
     label(names[mode],0,y+40,26,ink)
     const note=(txt,dy,size=17)=>label(txt,0,y+dy,size,ink)
+    if(mode==='album'){collection(y);return}
+    if(mode==='stamp'||(short && mode==='won')){smallResult(y,mode==='won');return}
     if(mode==='map'){
       note('已完成 '+finished.length+' / '+game.routes.length+' 幅'+(finished.length?'    点 ✓ 回访驿站':''),77)
       game.routes.forEach(([name],k)=>{
@@ -6411,8 +6868,10 @@ function createMural(platform,p,art,levels,profile,button){
         ['按住预览，轻点派出','白框圈出能搬的砖，等候格会显示还差几块。'],
         ['点等候的动物找帮手','需要两步时，绿框会依次标出要点的队伍。'],
         ['金链和问号','金框里的两只一起占两格，问号到前排揭开。'],
-        ['底排清空后，整幅图再推进','沿缺口连到画面上方的砖也能搬。'],
-        ['装满 '+capacity+' 块发车，搬完建成驿站','点长图看进度，在选关页点 ✓ 回访驿站。']
+        short?['整幅图固定在一屏','点图案查看原图和本关的三颗星。']:
+          ['底排清空后，整幅图再推进','沿缺口连到画面上方的砖也能搬。'],
+        short?['预览和找帮手不扣星','通关、不撤回、不用提示或调队各得一星。']:
+          ['装满 '+capacity+' 块发车，搬完建成驿站','点长图看进度，在选关页点 ✓ 回访驿站。']
       ]
       info.forEach(([a,b],j)=>{
         label(a,-166,y+92+j*75,19,mint,null,null,900,'left')
@@ -6442,13 +6901,13 @@ function createMural(platform,p,art,levels,profile,button){
       pill('exit','回主线',78,y+272,132,46)
       return
     }else{
-      note('当前长图的搬运进度会清空',117)
+      note(short?'只清空这幅小图的进度，保留星星':'当前长图的搬运进度会清空',117)
       pill(mode==='switch'?'switch':'restart','确定',0,y+198,220,50,'#ffce70')
     }
     pill('back',s.left?'继续搬砖':'返回结算',0,y+h-48,200,48,'#95e5bd')
   }
   restoreSave()
-  return {open,press,keyboard,step,draw,pause,canInspect,inspect,get active(){return active}}
+  return {open,openLong,openSmall,press,keyboard,step,draw,pause,canInspect,inspect,get active(){return active}}
 }
 if(typeof module!=='undefined')module.exports=createMural
 
@@ -7592,7 +8051,7 @@ function startParcelGame(platform) {
     cancel()
     if(fire){
       if(mural.active)mural.press(id)
-      else if(id==='mural'){rt.write();mural.open()}
+      else if(id==='mural'){rt.write();mural.openLong()}
       else rt.click(id)
     }
     render()
@@ -7601,7 +8060,12 @@ function startParcelGame(platform) {
     cancel()
     const k=input.toLowerCase()
     if(mural.active){mural.keyboard(k);render();return true}
-    if(!rt.mode && k==='c'){rt.write();mural.open();render();return true}
+    if(!rt.mode && (k==='c'||k==='b')){
+      rt.write()
+      if(k==='b')mural.openSmall()
+      else mural.openLong()
+      render();return true
+    }
     if(k==='escape'){
       rt.click(rt.mode?'back':'options')
     } else if(rt.mode) {
@@ -7665,6 +8129,8 @@ if(typeof module!=='undefined')module.exports=startParcelGame
     save:(k,v) => localStorage.setItem(k,v),
     ...parcelAudio(()=>new (window.AudioContext || window.webkitAudioContext)())
   })
+  // A shareable shortcut opens a small picture without replacing the other saves.
+  if(new URLSearchParams(location.search).get('play')==='small')app.key('b')
   canvas.addEventListener('pointerdown',e=>{
     if(e.isPrimary && e.button===0) {
       canvas.setPointerCapture(e.pointerId)
